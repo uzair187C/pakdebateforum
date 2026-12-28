@@ -92,9 +92,8 @@ async function body(req) {
 async function isAdmin(req, env) {
   const auth = req.headers.get('Authorization') || req.headers.get('X-Admin-Key'); // Fallback for transition
   const token = auth?.startsWith('Bearer ') ? auth.substring(7) : auth;
-  if (!token) return false;
-  const secret = env.ADMIN_KEY || 'local-admin-2024';
-  const payload = await verifyJWT(token, secret);
+  if (!token || !env.ADMIN_KEY) return false;
+  const payload = await verifyJWT(token, env.ADMIN_KEY);
   return !!payload;
 }
 
@@ -545,10 +544,13 @@ export default {
     try {
       // ── Admin Login ──────────────────────────────────────
       if (path === '/api/admin/login' && method === 'POST') {
+        if (!env.ADMIN_KEY) {
+          console.error('ADMIN_KEY is not set. Run: npx wrangler secret put ADMIN_KEY');
+          return err('Admin login is not configured', 503);
+        }
         const b = await body(request);
-        const secret = env.ADMIN_KEY || 'local-admin-2024';
-        if (b?.key === secret) {
-          const token = await signJWT({ admin: true, exp: Math.floor(Date.now()/1000) + (60*60*24) }, secret);
+        if (b?.key === env.ADMIN_KEY) {
+          const token = await signJWT({ admin: true, exp: Math.floor(Date.now()/1000) + (60*60*24) }, env.ADMIN_KEY);
           return json({ token });
         }
         return err('Invalid credentials', 401);

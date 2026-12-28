@@ -1,41 +1,60 @@
-import { env, createExecutionContext, waitOnExecutionContext, SELF } from 'cloudflare:test';
+import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
 import worker from '../src';
 
-describe('Hello World user worker', () => {
-	describe('request for /message', () => {
-		it('/ responds with "Hello, World!" (unit style)', async () => {
-			const request = new Request('http://example.com/message');
-			// Create an empty context to pass to `worker.fetch()`.
-			const ctx = createExecutionContext();
-			const response = await worker.fetch(request, env, ctx);
-			// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
-			await waitOnExecutionContext(ctx);
-			expect(await response.text()).toMatchInlineSnapshot(`"Hello, World!"`);
-		});
+const KEY = 'key-used-only-in-tests';
+const OLD_PUBLIC_KEY = 'local-admin-2024';
+const withKey = { ...env, ADMIN_KEY: KEY };
+const withoutKey = { ...env, ADMIN_KEY: undefined };
 
-		it('responds with "Hello, World!" (integration style)', async () => {
-			const request = new Request('http://example.com/message');
-			const response = await SELF.fetch(request);
-			expect(await response.text()).toMatchInlineSnapshot(`"Hello, World!"`);
-		});
+async function call(path, bindings, init) {
+	const ctx = createExecutionContext();
+	const response = await worker.fetch(new Request(`http://example.com${path}`, init), bindings, ctx);
+	await waitOnExecutionContext(ctx);
+	return response;
+}
+
+const login = (key, bindings) =>
+	call('/api/admin/login', bindings, { method: 'POST', body: JSON.stringify({ key }) });
+
+const adminRoute = (token, bindings) =>
+	call('/api/admin/not-a-route', bindings, { headers: { Authorization: `Bearer ${token}` } });
+
+describe('admin login', () => {
+	it('gives a working token for the right key', async () => {
+		const response = await login(KEY, withKey);
+		expect(response.status).toBe(200);
+		const { token } = await response.json();
+		// 404 rather than 401: the token was accepted, and the route does not exist.
+		expect((await adminRoute(token, withKey)).status).toBe(404);
 	});
 
-	describe('request for /random', () => {
-		it('/ responds with a random UUID (unit style)', async () => {
-			const request = new Request('http://example.com/random');
-			// Create an empty context to pass to `worker.fetch()`.
-			const ctx = createExecutionContext();
-			const response = await worker.fetch(request, env, ctx);
-			// Wait for all `Promise`s passed to `ctx.waitUntil()` to settle before running test assertions
-			await waitOnExecutionContext(ctx);
-			expect(await response.text()).toMatch(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/);
-		});
+	it('refuses a wrong key and the key that used to be in the code', async () => {
+		expect((await login('wrong', withKey)).status).toBe(401);
+		expect((await login(OLD_PUBLIC_KEY, withKey)).status).toBe(401);
+	});
 
-		it('responds with a random UUID (integration style)', async () => {
-			const request = new Request('http://example.com/random');
-			const response = await SELF.fetch(request);
-			expect(await response.text()).toMatch(/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}/);
-		});
+	it('stays closed when no key is set', async () => {
+		expect((await login(OLD_PUBLIC_KEY, withoutKey)).status).toBe(503);
+		expect((await login(undefined, withoutKey)).status).toBe(503);
+	});
+
+	it('refuses admin routes without a valid token', async () => {
+		expect((await call('/api/admin/registrations', withKey)).status).toBe(401);
+		expect((await adminRoute('made.up.token', withKey)).status).toBe(401);
+	});
+
+	it('refuses a token signed with another key', async () => {
+		const { token } = await (await login(KEY, withKey)).json();
+		expect((await adminRoute(token, { ...env, ADMIN_KEY: 'a-new-key' })).status).toBe(401);
+		expect((await adminRoute(token, withoutKey)).status).toBe(401);
+	});
+});
+
+describe('public routes', () => {
+	it('answers the health check', async () => {
+		const response = await call('/api/ping', withKey);
+		expect(response.status).toBe(200);
+		expect((await response.json()).ok).toBe(true);
 	});
 });

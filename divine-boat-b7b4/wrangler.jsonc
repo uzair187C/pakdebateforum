@@ -23,9 +23,8 @@
 			"database_id": "04bedff1-fec6-424a-a66b-a6913aa1885f"
 		}
 	],
-	"vars": {
-		"ADMIN_KEY": "local-admin-2024"
-	},
+	// ADMIN_KEY is a secret, never a value in this file. Set it with:
+	//   npx wrangler secret put ADMIN_KEY
 	"observability": {
 		"enabled": true
 	}
