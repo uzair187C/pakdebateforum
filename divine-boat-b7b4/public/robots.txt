@@ -48,5 +48,5 @@ User-agent: Applebot-Extended
 Allow: /
 
 # Sitemap Locations
-Sitemap: https://pakdebateforum.org/sitemap.xml
-Sitemap: https://pakdebateforum.org/sitemap-zh.xml
+Sitemap: https://pakdebateforum.com/sitemap.xml
+Sitemap: https://pakdebateforum.com/sitemap-zh.xml
