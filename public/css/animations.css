@@ -6,12 +6,16 @@
  * Every animation respects prefers-reduced-motion via base.css.
  */
 
+/* Hidden-until-scrolled only applies when scripts run, so the page is
+   never blank without them. */
+@media (scripting: enabled) {
+
 /* ═══ SCROLL REVEAL ══════════════════════════════════════════ */
 /* #35 §141-142: Subtle entrance, opacity + translation        */
 
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(16px);
   transition:
     opacity var(--dur-long) var(--ease-emphasized),
     transform var(--dur-long) var(--ease-emphasized);
@@ -25,7 +29,7 @@
 /* Stagger children */
 [data-reveal-stagger] > * {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(12px);
   transition:
     opacity var(--dur-medium) var(--ease-emphasized),
     transform var(--dur-medium) var(--ease-emphasized);
@@ -80,62 +84,46 @@
   width: 64px;
 }
 
-/* ═══ HERO SPECIFIC ══════════════════════════════════════════ */
-
-.hero-entrance {
-  opacity: 0;
-  transform: translateY(32px);
-  animation: hero-enter var(--dur-cinematic) var(--ease-emphasized) forwards;
-  animation-delay: 200ms;
 }
 
+/* ═══ HERO SPECIFIC ══════════════════════════════════════════ */
+
+.hero-entrance > * {
+  animation: hero-enter var(--dur-long) var(--ease-emphasized) backwards;
+}
+
+.hero-entrance > :nth-child(2) { animation-delay: 60ms; }
+.hero-entrance > :nth-child(3) { animation-delay: 120ms; }
+.hero-entrance > :nth-child(4) { animation-delay: 180ms; }
+
+/* Starts partly visible so the headline counts as painted right away */
 @keyframes hero-enter {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
   }
 }
 
-/* Podium entrance — scale + opacity (#35 §87) */
 .hero-podium-entrance {
-  opacity: 0;
-  transform: scale(0.88) translateY(20px);
-  animation: podium-enter 1.4s var(--ease-emphasized) forwards;
-  animation-delay: 500ms;
+  animation: podium-enter 900ms var(--ease-emphasized) backwards;
 }
 
 @keyframes podium-enter {
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(12px);
   }
 }
 
-/* Subtle ambient glow pulse — gold spotlight (#35 §68) */
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.6; }
-  50%      { opacity: 1; }
-}
+/* ═══ PAGE-TO-PAGE TRANSITIONS ═══════════════════════════════ */
+/* #33 §53: Browsers that support it cross-fade between pages and
+   keep the header still. Others just load the next page.        */
 
-.glow-ambient {
-  animation: glow-pulse 4s var(--ease-standard) infinite;
-}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
 
-/* ═══ COUNTER ANIMATION ══════════════════════════════════════ */
-/* Handled by JS (main.js), these are supporting styles        */
+  .nav { view-transition-name: site-nav; }
 
-[data-count] {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ═══ PAGE-LEVEL TRANSITIONS ═════════════════════════════════ */
-/* #33 §53: Fast, connect pages, not a loading screen          */
-
-.page-enter {
-  opacity: 0;
-  animation: page-fade-in var(--dur-medium) var(--ease-entrance) forwards;
-}
-
-@keyframes page-fade-in {
-  to { opacity: 1; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 180ms; }
 }

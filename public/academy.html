@@ -5,37 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="PDF Academy by Pak Debate Forum is the premier international debating academy offering elite WSDC &amp; British Parliamentary debate coaching, public speaking classes, and international adjudicator certification." />
   <meta name="keywords" content="debating academy, best debating academy, debate academy, best debate academy, international debate academy, WSDC debate coaching, British Parliamentary debate courses, public speaking training, adjudication workshop, Pak Debate Forum Academy" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/academy.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/academy" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/academy.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/academy.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/academy" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/academy?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum Academy" />
   <meta property="og:title" content="Best Debating Academy — Pak Debate Forum (PDF Academy)" />
   <meta property="og:description" content="Structured debate training from beginner to international readiness — in-person, online, and hybrid." />
-  <meta property="og:url" content="https://pakdebateforum.com/academy.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/academy" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 辩论学院课程与裁判认证" />
   <meta name="wechat:description" content="WSDC与BP辩论课程培训、国际赛事报名及专业学术资源。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Best Debating Academy — Pak Debate Forum (PDF Academy)" />
   <meta name="twitter:description" content="Structured debate training, WSDC preparation, and adjudication development." />
-  <meta name="twitter:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="twitter:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.academy">Best Debating Academy — Pak Debate Forum (PDF Academy)</title>
 
@@ -51,15 +47,8 @@
         "provider": {
           "@type": "EducationalOrganization",
           "name": "Pak Debate Forum Academy — Best Debating Academy",
-          "url": "https://pakdebateforum.com/academy.html",
-          "sameAs": "https://pakdebateforum.com/",
-          "aggregateRating": {
-            "@type": "AggregateRating",
-            "ratingValue": "4.9",
-            "reviewCount": "184",
-            "bestRating": "5",
-            "worstRating": "1"
-          }
+          "url": "https://pakdebateforum.com/academy",
+          "sameAs": "https://pakdebateforum.com/"
         },
         "hasCourseInstance": {
           "@type": "CourseInstance",
@@ -81,43 +70,48 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Academy", "item": "https://pakdebateforum.com/academy.html" }
+          { "@type": "ListItem", "position": 2, "name": "Academy", "item": "https://pakdebateforum.com/academy" }
         ]
       }
     ]
   }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
       if (!l) {
-        try {
-          var langs = navigator.languages || [navigator.language || ''];
-          var hasZh = langs.some(function(lang){ return String(lang || '').toLowerCase().startsWith('zh'); });
-          var tz = typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '';
-          var chinaTz = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Urumqi', 'Asia/Harbin', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'];
-          if (hasZh || chinaTz.indexOf(tz) !== -1) { l = 'zh'; }
-        } catch(e){}
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
       }
-      l = l === 'zh' ? 'zh' : 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
-  <link rel="stylesheet" href="/css/page.css?v=6" />
+  <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -132,12 +126,12 @@
               Structured training for speakers, debaters, and adjudicators — from foundations to international readiness. Founded in Pakistan, open to all.
             </p>
             <div style="margin-top: var(--sp-8);">
-              <a href="/programs.html" class="btn btn--primary btn--lg" data-i18n="btn.view_programs">Explore Programs</a>
+              <a href="/programs" class="btn btn--primary btn--lg" data-i18n="btn.view_programs">Explore Programs</a>
             </div>
           </div>
           <div class="academy-hero__podium hero-podium-entrance">
             <div class="podium-stage">
-              <img src="/assets/podium/podium.png" alt="The debate podium — where voices are forged" width="540" height="400" loading="lazy">
+              <img src="/assets/podium/podium.webp" srcset="/assets/podium/podium-sm.webp 460w, /assets/podium/podium.webp 840w" sizes="(max-width: 767px) 220px, (max-width: 1279px) 400px, 420px" alt="The debate podium — where voices are forged" width="840" height="1260" loading="lazy" decoding="async">
               <p class="hero__podium-tagline" data-i18n="academy.hero_podium_tagline">Let the podium be yours.</p>
             </div>
           </div>
@@ -243,10 +237,10 @@
             <p class="eyebrow" data-i18n="academy.current_programs">Current Programs</p>
             <h2 class="section-title" data-i18n="academy.programs_title">Academy Programs</h2>
           </div>
-          <a href="/programs.html" class="btn btn--ghost" data-i18n="btn.view_programs">View All Programs →</a>
+          <a href="/programs" class="btn btn--ghost" data-i18n="btn.view_programs">View All Programs →</a>
         </div>
-        <div id="programs-grid" class="grid-3" data-reveal-stagger>
-          <div class="state-loading"><div class="spinner"></div></div>
+        <div id="programs-grid" class="grid-3">
+          <div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -259,10 +253,10 @@
             <p class="eyebrow" data-i18n="academy.coming_up">What's Coming Up</p>
             <h2 class="section-title" data-i18n="home.upcoming_events">Upcoming Events</h2>
           </div>
-          <a href="/events.html" class="btn btn--ghost" data-i18n="btn.view_all_events">All Events →</a>
+          <a href="/events" class="btn btn--ghost" data-i18n="btn.view_all_events">All Events →</a>
         </div>
-        <div id="events-list" class="grid-2" data-reveal-stagger>
-          <div class="state-loading"><div class="spinner"></div></div>
+        <div id="events-list" class="grid-2">
+          <div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -275,84 +269,44 @@
           Explore current programmes, or get in touch to discuss training for your institution or society.
         </p>
         <div class="cta-block__actions">
-          <a href="/programs.html" class="btn btn--primary btn--lg" data-i18n="btn.view_programs">Explore Programs</a>
-          <a href="/contact.html" class="btn btn--secondary btn--lg" data-i18n="btn.contact_us">Contact Academy</a>
+          <a href="/programs" class="btn btn--primary btn--lg" data-i18n="btn.view_programs">Explore Programs</a>
+          <a href="/contact" class="btn btn--secondary btn--lg" data-i18n="btn.contact_us">Contact Academy</a>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    const STATS = [];
+  <script type="module">
+    const grids = {
+      programs: document.getElementById('programs-grid'),
+      events: document.getElementById('events-list'),
+    };
+    const data = {};
 
-    function levelBadge(level) {
-      const map = { beginner: 'badge--green', intermediate: 'badge--accent', advanced: 'badge--blue', all: 'badge--muted' };
-      return `<span class="badge ${map[level] || 'badge--muted'}">${level}</span>`;
-    }
-
-    async function renderPrograms() {
-      try {
-        const { programs } = await API.programs.list();
-        const el = document.getElementById('programs-grid');
-        const featured = programs.slice(0, 3);
-        el.innerHTML = featured.map(p => `
-          <article class="card card--interactive">
-            <div class="card__body">
-              <p class="card__eyebrow">${p.category.replace('_', ' ')}</p>
-              <h3 class="card__title">${p.title}</h3>
-              <p class="card__description">${p.description.substring(0, 120)}…</p>
-              <div style="display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-4);">
-                ${levelBadge(p.level)}
-                <span class="badge badge--muted">${p.delivery_mode.replace('_', ' ')}</span>
-              </div>
-            </div>
-            <div class="card__footer">
-              <span style="font-size: var(--text-meta); color: var(--color-text-tertiary);">${p.age_min || ''}${p.age_max ? '–' + p.age_max : ''} yrs</span>
-              <a href="/program.html?id=${p.id}" class="btn btn--ghost btn--sm">View Program →</a>
-            </div>
-          </article>`).join('');
-        if (window.initReveals) window.initReveals(el);
-      } catch(e) {
-        document.getElementById('programs-grid').innerHTML = `<div class="state-error">${e.message}</div>`;
+    function render() {
+      if (data.programs) grids.programs.innerHTML = data.programs.slice(0, 3).map((p) => UI.programCard(p)).join('');
+      if (data.events) {
+        grids.events.innerHTML = data.events.length
+          ? data.events.slice(0, 4).map((e) => UI.eventCard(e)).join('')
+          : UI.noEvents();
       }
     }
 
-    async function renderEvents() {
+    async function load(key, request) {
       try {
-        const { events } = await API.events.list('upcoming,open');
-        const el = document.getElementById('events-list');
-        const upcoming = events.slice(0, 4);
-        if (!upcoming.length) { el.innerHTML = '<div class="state-empty">No upcoming events.</div>'; return; }
-        el.innerHTML = upcoming.map(ev => `
-          <article class="card card--interactive">
-            <div class="card__body">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); margin-bottom: var(--sp-3);">
-                <span class="badge badge--accent">${ev.type}</span>
-                <span style="font-size: var(--text-meta); color: var(--color-text-tertiary);">${ev.date_start}</span>
-              </div>
-              <h3 class="card__title">${ev.title}</h3>
-              <p style="font-size: var(--text-body-sm); color: var(--color-text-supporting);">${ev.city || ''}${ev.venue ? ' · ' + ev.venue : ''}</p>
-            </div>
-            <div class="card__footer">
-              <span style="font-size: var(--text-meta); color: var(--color-accent-gold);">${ev.fee === 0 ? 'Free' : 'PKR ' + ev.fee.toLocaleString()}</span>
-              <a href="/event.html?id=${ev.id}" class="btn btn--ghost btn--sm">Details →</a>
-            </div>
-          </article>`).join('');
-        if (window.initReveals) window.initReveals(el);
-      } catch(e) {
-        document.getElementById('events-list').innerHTML = `<div class="state-error">${e.message}</div>`;
+        data[key] = (await request())[key];
+        render();
+      } catch (err) {
+        UI.error(grids[key], err, () => load(key, request));
       }
     }
 
-    renderPrograms();
-    renderEvents();
+    window.onLangChange = render;
+    load('programs', () => API.programs.list());
+    load('events', () => API.events.list('open,upcoming'));
   </script>
 </body>
 </html>

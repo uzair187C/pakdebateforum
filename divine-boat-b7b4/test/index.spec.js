@@ -1,6 +1,7 @@
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
-import { describe, it, expect } from 'vitest';
-import worker from '../src';
+import { beforeAll, beforeEach, describe, it, expect } from 'vitest';
+import worker, { effectiveStatus } from '../src';
+import schema from '../schema.sql?raw';
 
 const KEY = 'key-used-only-in-tests';
 const OLD_PUBLIC_KEY = 'local-admin-2024';
@@ -56,5 +57,90 @@ describe('public routes', () => {
 		const response = await call('/api/ping', withKey);
 		expect(response.status).toBe(200);
 		expect((await response.json()).ok).toBe(true);
+	});
+});
+
+describe('event status', () => {
+	const event = { status: 'open', date_start: '2026-03-10', date_end: '2026-03-12', registration_deadline: '2026-03-01' };
+
+	it('follows the dates as well as the saved status', () => {
+		expect(effectiveStatus(event, '2026-03-01')).toBe('open');
+		expect(effectiveStatus(event, '2026-03-02')).toBe('closed');
+		expect(effectiveStatus(event, '2026-03-12')).toBe('closed');
+		expect(effectiveStatus(event, '2026-03-13')).toBe('completed');
+		expect(effectiveStatus({ ...event, status: 'upcoming' }, '2026-03-05')).toBe('upcoming');
+		expect(effectiveStatus({ ...event, status: 'cancelled' }, '2026-03-13')).toBe('cancelled');
+		expect(effectiveStatus({ status: 'open', date_start: '2026-03-10' }, '2026-03-10')).toBe('open');
+	});
+});
+
+describe('with data', () => {
+	const DB = env.DB;
+	const post = (path, data, bindings = withKey) => call(path, bindings, { method: 'POST', body: JSON.stringify(data) });
+	const person = { type: 'event', reference_id: 1, full_name: 'Test Person', email: 'test@example.com' };
+
+	beforeAll(async () => {
+		const statements = schema.replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
+		await DB.batch(statements.map((s) => DB.prepare(s)));
+	});
+
+	beforeEach(async () => {
+		await DB.batch(['registrations', 'feedback', 'events', 'programs', 'coaches'].map((t) => DB.prepare(`DELETE FROM ${t}`)));
+		const add = DB.prepare(
+			'INSERT INTO events (id, slug, title, type, date_start, date_end, registration_deadline, status) VALUES (?,?,?,?,?,?,?,?)'
+		);
+		await DB.batch([
+			add.bind(1, 'next', 'Next Open', 'tournament', '2999-01-10', '2999-01-12', '2999-01-01', 'open'),
+			add.bind(2, 'old', 'Old Open', 'tournament', '2020-01-10', null, null, 'open'),
+			add.bind(3, 'older', 'Older Open', 'tournament', '2019-01-10', null, null, 'upcoming'),
+			add.bind(4, 'soon', 'Soon', 'camp', '2999-02-10', null, null, 'upcoming'),
+		]);
+	});
+
+	it('lists what is next first, then past events from the latest back', async () => {
+		const list = async (q) => (await (await call(`/api/events${q}`, withKey)).json()).events.map((e) => e.slug);
+		expect(await list('?status=all')).toEqual(['next', 'soon', 'old', 'older']);
+		expect(await list('')).toEqual(['next', 'soon']);
+		expect(await list('?status=completed')).toEqual(['old', 'older']);
+	});
+
+	it('takes sign-ups for open events only, once per email', async () => {
+		expect((await post('/api/registrations', person)).status).toBe(201);
+		expect((await post('/api/registrations', { ...person, email: ' TEST@example.com ' })).status).toBe(409);
+		expect((await post('/api/registrations', { ...person, reference_id: 2 })).status).toBe(409);
+		expect((await post('/api/registrations', { ...person, reference_id: 4 })).status).toBe(409);
+		expect((await post('/api/registrations', { ...person, reference_id: 99 })).status).toBe(404);
+	});
+
+	it('refuses bad form input and quietly drops bots', async () => {
+		const count = async () => (await DB.prepare('SELECT COUNT(*) AS c FROM feedback').first()).c;
+		const note = { name: 'Test', email: 'test@example.com', category: 'general', message: 'Hello' };
+		expect((await post('/api/feedback', { ...note, email: 'not-an-email' })).status).toBe(400);
+		expect((await post('/api/feedback', { ...note, message: '   ' })).status).toBe(400);
+		expect((await post('/api/feedback', { ...note, message: 'x'.repeat(5001) })).status).toBe(400);
+		expect((await post('/api/feedback', { ...note, name: { a: 1 } })).status).toBe(400);
+		expect((await post('/api/feedback', { ...note, website: 'spam.example' })).status).toBe(201);
+		expect(await count()).toBe(0);
+		expect((await post('/api/feedback', note)).status).toBe(201);
+		expect(await count()).toBe(1);
+	});
+
+	it('limits repeated attempts', async () => {
+		const full = { limit: async () => ({ success: false }) };
+		expect((await post('/api/feedback', {}, { ...withKey, FORM_LIMITER: full })).status).toBe(429);
+		expect((await post('/api/registrations', person, { ...withKey, FORM_LIMITER: full })).status).toBe(429);
+		expect((await login(KEY, { ...withKey, LOGIN_LIMITER: full })).status).toBe(429);
+	});
+
+	it('changes only the fields an admin sends', async () => {
+		const { token } = await (await login(KEY, withKey)).json();
+		const put = (data) => call('/api/admin/events/1', withKey, {
+			method: 'PUT', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(data),
+		});
+		const row = () => DB.prepare('SELECT * FROM events WHERE id=1').first();
+		await put({ status: 'closed' });
+		expect(await row()).toMatchObject({ status: 'closed', date_end: '2999-01-12', registration_deadline: '2999-01-01' });
+		await put({ registration_deadline: null, title: '' });
+		expect(await row()).toMatchObject({ title: 'Next Open', date_end: '2999-01-12', registration_deadline: null });
 	});
 });

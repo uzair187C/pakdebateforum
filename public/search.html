@@ -3,41 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script>
-    (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang') || 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
-    })();
-  </script>
-  <meta name="description" content="PDF 智能搜索中心 — 全站检索辩论课程、WSDC赛事、学术资源及辩论导师。" />
+  <meta name="description" content="Search Pak Debate Forum programmes, events, resources and coaches." />
   <meta name="keywords" content="search debate, debate academy search, WSDC motions search, pak debate forum search, 辩论全站搜索, WSDC辩题检索, 辩论课程搜索, 辩论资源搜索" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/search.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/search" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/search.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/search.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/search" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/search?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Search Site — Pak Debate Forum" />
   <meta property="og:description" content="Search programs, tournaments, academic guides, motion banks, and coaches." />
-  <meta property="og:url" content="https://pakdebateforum.com/search.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/search" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 辩论学术全站智能搜索" />
   <meta name="wechat:description" content="轻松查找辩论指南、辩题集、课程与比赛信息。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.search">Search Site — Pak Debate Forum</title>
 
@@ -49,58 +37,80 @@
       {
         "@type": "SearchResultsPage",
         "name": "Search Intelligence / 全站智能搜索",
-        "url": "https://pakdebateforum.com/search.html"
+        "url": "https://pakdebateforum.com/search"
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Search", "item": "https://pakdebateforum.com/search.html" }
+          { "@type": "ListItem", "position": 2, "name": "Search", "item": "https://pakdebateforum.com/search" }
         ]
       }
     ]
   }
   </script>
 
-  <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-  <!-- Styles -->
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/css/page.css">
-  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
+  <script>
+    (function(){
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
+      if (!l) {
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
+      }
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+    })();
+  </script>
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/page.css" />
+  <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <!-- Header Nav -->
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content" class="page-search">
     <!-- Hero / Search Bar -->
-    <section class="section section--hero bg-surface-base">
+    <section class="page-hero">
       <div class="container container--narrow">
-        <div class="search-hero text-center" data-reveal="fade-up">
-          <p class="hero__eyebrow" data-i18n="search.intelligence">Search Intelligence</p>
-          <h1 class="hero__title" data-i18n="search.hero_title">Search Pak Debate Forum</h1>
-          <p class="hero__lead" data-i18n="search.lead">Find training programs, debate competitions, educational materials, and faculty.</p>
+        <div class="search-hero">
+          <p class="eyebrow" data-i18n="search.intelligence">Search Intelligence</p>
+          <h1 class="section-title" data-i18n="search.hero_title">Search Pak Debate Forum</h1>
+          <p class="section-subtitle" data-i18n="search.lead">Find training programs, debate competitions, educational materials, and faculty.</p>
 
-          <div class="search-box-wrap margin-top-6">
+          <div class="search-box-wrap">
             <div class="search-box">
               <svg class="search-box__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="search" id="search-input" class="search-box__input" placeholder="Type to search (e.g. World Schools, WSDC, Coaching, Motion)..." data-i18n-placeholder="search.input_placeholder" autofocus autocomplete="off">
+              <input type="search" id="search-input" class="search-box__input" placeholder="Type to search (e.g. World Schools, WSDC, Coaching, Motion)..." data-i18n-placeholder="search.input_placeholder" autocomplete="off">
               <button id="search-clear" class="search-box__clear" style="display: none;" aria-label="Clear search" data-i18n-aria="search.clear">&times;</button>
             </div>
 
-            <div class="filter-pills margin-top-4" id="search-tabs">
-              <button class="filter-pill is-active" data-category="all" data-i18n="search.tab_all">All Results</button>
-              <button class="filter-pill" data-category="programs" data-i18n="search.tab_programs">Programs</button>
-              <button class="filter-pill" data-category="events" data-i18n="search.tab_events">Events</button>
-              <button class="filter-pill" data-category="resources" data-i18n="search.tab_resources">Resources</button>
-              <button class="filter-pill" data-category="coaches" data-i18n="search.tab_coaches">Coaches</button>
+            <div class="filter-bar" id="search-tabs">
+              <button class="filter-btn is-active" data-category="all" data-i18n="search.tab_all">All Results</button>
+              <button class="filter-btn" data-category="programs" data-i18n="search.tab_programs">Programs</button>
+              <button class="filter-btn" data-category="events" data-i18n="search.tab_events">Events</button>
+              <button class="filter-btn" data-category="resources" data-i18n="search.tab_resources">Resources</button>
+              <button class="filter-btn" data-category="coaches" data-i18n="search.tab_coaches">Coaches</button>
             </div>
           </div>
         </div>
@@ -110,22 +120,22 @@
     <!-- Search Results Section -->
     <section class="section">
       <div class="container">
-        <div id="search-results-meta" class="margin-bottom-6" style="display: none;">
-          <p class="text-muted text-sm" id="search-count-text"></p>
+        <div id="search-results-meta" style="display: none;">
+          <p class="search-note" id="search-count-text"></p>
         </div>
 
         <div id="search-loading" class="state-loading" style="display: none;">
           <div class="spinner"></div>
-          <p class="text-muted text-sm margin-top-3" data-i18n="search.loading">Searching platform records...</p>
+          <p class="search-note" data-i18n="search.loading">Searching platform records...</p>
         </div>
 
         <div id="search-empty" class="state-empty" style="display: none;">
-          <h3 class="heading-md margin-bottom-2 text-gold" data-i18n="search.empty_title">No Results Found</h3>
-          <p class="text-muted" data-i18n="search.empty_desc">We couldn't find any matches for your query. Try broadening your keywords.</p>
+          <h3 class="state-message__title" data-i18n="search.empty_title">No Results Found</h3>
+          <p class="search-note" data-i18n="search.empty_desc">We couldn't find any matches for your query. Try broadening your keywords.</p>
         </div>
 
-        <div id="search-initial" class="state-initial text-center padding-8">
-          <p class="text-muted" data-i18n="search.initial_desc">Enter a search query above to explore the Pak Debate Forum archive.</p>
+        <div id="search-initial" class="state-empty">
+          <p class="search-note" data-i18n="search.initial_desc">Enter a search query above to explore the Pak Debate Forum archive.</p>
         </div>
 
         <div id="search-results-grid" class="search-results-grid" style="display: none;"></div>
@@ -134,14 +144,8 @@
   </main>
 
   <!-- Footer -->
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <!-- Scripts -->
-  <script src="/js/api.js"></script>
-  <script src="/js/toast.js"></script>
-  <script src="/js/main.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/search.js"></script>
+  <script src="/js/search.js" defer></script>
 </body>
 </html>

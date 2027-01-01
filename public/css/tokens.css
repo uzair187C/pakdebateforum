@@ -6,6 +6,45 @@
  * Never hardcode colors, spacing, or type scales elsewhere.
  */
 
+/* ═══ FONTS (served from this site, SIL Open Font License) ═══ */
+
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/assets/fonts/cormorant-garamond-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('/assets/fonts/cormorant-garamond-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/assets/fonts/manrope-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* Fallbacks sized to match, so text barely moves when the fonts arrive */
+@font-face { font-family: 'Cormorant Fallback'; src: local('Georgia'); size-adjust: 84%; ascent-override: 110%; descent-override: 34%; line-gap-override: 0%; }
+@font-face { font-family: 'Manrope Fallback'; src: local('Arial'); size-adjust: 103%; ascent-override: 103%; descent-override: 29%; line-gap-override: 0%; }
+
 :root {
 
   /* ═══ MASTER PALETTE ═══════════════════════════════════════ */
@@ -26,7 +65,7 @@
 
   /* Neutral grays */
   --pbf-gray-400: #A8A7A1;
-  --pbf-gray-500: #7E7D78;
+  --pbf-gray-500: #8C8B85;
 
   /* Gold family */
   --pbf-gold-100: #F1D48A;
@@ -76,6 +115,7 @@
   /* ═══ SEMANTIC: BORDERS ════════════════════════════════════ */
 
   --color-border-subtle: rgba(247, 245, 239, 0.10);
+  --color-border-default: rgba(247, 245, 239, 0.14);
   --color-border-strong: rgba(247, 245, 239, 0.18);
   --color-border-gold:   rgba(201, 162, 74, 0.55);
   --color-border-green:  rgba(8, 122, 88, 0.55);
@@ -84,7 +124,7 @@
 
   --color-success:  #2E9E6A;
   --color-warning:  #D4A843;
-  --color-error:    #C94A4A;
+  --color-error:    #E5736F;
   --color-info:     #5B8DB8;
 
   /* ═══ SEMANTIC: OVERLAY / GLOW ═════════════════════════════ */
@@ -97,8 +137,8 @@
   /* ═══ TYPOGRAPHY: FAMILIES ═════════════════════════════════ */
   /* #03 §2.1: Cormorant Garamond (display) + Manrope (UI)    */
 
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-body:    "Manrope", Arial, Helvetica, sans-serif;
+  --font-display: "Cormorant Garamond", "Cormorant Fallback", Georgia, "Times New Roman", serif;
+  --font-body:    "Manrope", "Manrope Fallback", Arial, Helvetica, sans-serif;
 
   /* ═══ TYPOGRAPHY: SCALE ════════════════════════════════════ */
   /* #03 §5: Canonical desktop scale                           */
@@ -117,6 +157,7 @@
   --text-label-md:   0.8125rem; /* 13px */
   --text-meta:       0.75rem;   /* 12px */
   --text-micro:      0.6875rem; /* 11px */
+  --text-label-sm:   0.75rem;   /* 12px */
 
   /* ═══ TYPOGRAPHY: WEIGHTS ══════════════════════════════════ */
 
@@ -181,6 +222,7 @@
   --radius-lg:   10px;
   --radius-xl:   16px;
   --radius-pill: 9999px;
+  --radius-full: 9999px;
 
   /* ═══ SHADOWS ══════════════════════════════════════════════ */
   /* #35 §64: Cinematic light, not generic UI elevation        */
@@ -200,12 +242,17 @@
   --ease-entrance:  cubic-bezier(0, 0, 0.2, 1);
   --ease-exit:      cubic-bezier(0.4, 0, 1, 1);
 
+  --ease-out:       var(--ease-entrance);
+
   --dur-instant: 100ms;
   --dur-micro:   160ms;
   --dur-short:   250ms;
   --dur-medium:  400ms;
   --dur-long:    600ms;
   --dur-cinematic: 1000ms;
+
+  --transition-fast:   var(--dur-micro) var(--ease-standard);
+  --transition-normal: var(--dur-short) var(--ease-standard);
 
   /* ═══ Z-INDEX / LAYERS ═════════════════════════════════════ */
 
@@ -238,8 +285,12 @@
   --color-text-primary:    #1C1C1A;
   --color-text-secondary:  #2D2D2A;
   --color-text-supporting: #4A4A46;
-  --color-text-muted:      #73726C;
-  --color-text-tertiary:   #8E8D86;
+  --color-text-muted:      #66655F;
+  --color-text-tertiary:   #6B6A64;
+
+  /* Status */
+  --color-success: #1F7A50;
+  --color-error:   #B03434;
   --color-text-on-gold:    #FFFFFF;
   --color-text-on-green:   #FFFFFF;
 
@@ -256,6 +307,7 @@
 
   /* Borders */
   --color-border-subtle: rgba(28, 28, 26, 0.10);
+  --color-border-default: rgba(28, 28, 26, 0.14);
   --color-border-strong: rgba(28, 28, 26, 0.18);
   --color-border-gold:   rgba(140, 106, 33, 0.45);
   --color-border-green:  rgba(8, 122, 88, 0.45);
@@ -273,3 +325,31 @@
   --shadow-gold-glow: 0 0 16px rgba(140, 106, 33, 0.12);
 }
 
+
+/* ═══ BACKGROUND IMAGES ═══ phones get the smaller files ═════ */
+
+:root {
+  --img-home-hero: url('/assets/home/hero-bg.webp');
+  --img-home-stats: url('/assets/home/stats-bg.webp');
+  --img-about-hero: url('/assets/about/hero-bg.webp');
+  --img-academy-hero: url('/assets/academy/hero-bg.webp');
+  --img-cta: url('/assets/academy/cta-bg.webp');
+  --img-academy-why: url('/assets/academy/why-bg.webp');
+  --img-events-hero: url('/assets/events/hero-bg.webp');
+  --img-resources-hero: url('/assets/resources/hero-bg.webp');
+  --img-footer: url('/assets/footer/footer-bg.webp');
+}
+
+@media (max-width: 767px) {
+  :root {
+    --img-home-hero: url('/assets/home/hero-bg-sm.webp');
+    --img-home-stats: url('/assets/home/stats-bg-sm.webp');
+    --img-about-hero: url('/assets/about/hero-bg-sm.webp');
+    --img-academy-hero: url('/assets/academy/hero-bg-sm.webp');
+    --img-cta: url('/assets/academy/cta-bg-sm.webp');
+    --img-academy-why: url('/assets/academy/why-bg-sm.webp');
+    --img-events-hero: url('/assets/events/hero-bg-sm.webp');
+    --img-resources-hero: url('/assets/resources/hero-bg-sm.webp');
+    --img-footer: url('/assets/footer/footer-bg-sm.webp');
+  }
+}

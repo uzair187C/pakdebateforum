@@ -3,33 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="联系 Pak Debate Forum (巴基斯坦辩论论坛) — 课程咨询、辩论赛事合作、裁判认证咨询与国际合作联系方式。" />
+  <meta name="description" content="Contact Pak Debate Forum about academy programmes, tournaments, adjudication, and institutional or international partnerships." />
   <meta name="keywords" content="contact pak debate forum, debate academy contact, join pak debate, debate partnership, 联系巴基斯坦辩论论坛, 辩论课程咨询, 赛事合作, 辩论报名联系" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/contact.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/contact" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/contact.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/contact.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/contact" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/contact?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Contact Us — Pak Debate Forum" />
   <meta property="og:description" content="Get in touch with Pak Debate Forum for course inquiries, tournament registration, or partnerships." />
-  <meta property="og:url" content="https://pakdebateforum.com/contact.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/contact" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="联系 PDF 辩论论坛与课程顾问" />
   <meta name="wechat:description" content="官方邮箱：pakdebateforum@gmail.com 随时为您答疑。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.contact">Contact Us — Pak Debate Forum</title>
 
@@ -41,7 +37,7 @@
       {
         "@type": "ContactPage",
         "name": "Contact Pak Debate Forum / 联系巴基斯坦辩论论坛",
-        "url": "https://pakdebateforum.com/contact.html",
+        "url": "https://pakdebateforum.com/contact",
         "mainEntity": {
           "@type": "EducationalOrganization",
           "name": "Pak Debate Forum / 巴基斯坦辩论论坛",
@@ -58,33 +54,48 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Contact", "item": "https://pakdebateforum.com/contact.html" }
+          { "@type": "ListItem", "position": 2, "name": "Contact", "item": "https://pakdebateforum.com/contact" }
         ]
       }
     ]
   }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang') || 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
+      if (!l) {
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
+      }
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -119,36 +130,37 @@
             <div class="sidebar-card">
               <h3 style="font-family: var(--font-display); font-size: var(--text-heading-sm); font-weight: var(--w-semibold); margin-bottom: var(--sp-4); color: var(--color-text-primary);" data-i18n="footer.explore">Quick Links</h3>
               <div style="display: flex; flex-direction: column; gap: var(--sp-3);">
-                <a href="/academy.html" class="btn btn--primary btn--full" data-i18n="btn.explore_academy">Explore the Academy</a>
-                <a href="/programs.html" class="btn btn--ghost btn--full" data-i18n="btn.view_programs">Browse Programs</a>
-                <a href="/events.html" class="btn btn--ghost btn--full" data-i18n="btn.view_all_events">View Events</a>
-                <a href="/feedback.html" class="btn btn--ghost btn--full" data-i18n="footer.feedback">Submit Feedback</a>
+                <a href="/academy" class="btn btn--primary btn--full" data-i18n="btn.explore_academy">Explore the Academy</a>
+                <a href="/programs" class="btn btn--ghost btn--full" data-i18n="btn.view_programs">Browse Programs</a>
+                <a href="/events" class="btn btn--ghost btn--full" data-i18n="btn.view_all_events">View Events</a>
+                <a href="/feedback" class="btn btn--ghost btn--full" data-i18n="footer.feedback">Submit Feedback</a>
               </div>
             </div>
           </div>
 
           <!-- Right: Contact form -->
           <div data-reveal>
-            <h2 style="font-family: var(--font-display); font-size: var(--text-heading-lg); margin-bottom: var(--sp-6); color: var(--color-text-primary);" data-i18n="contact.hero_title">Send a Message</h2>
+            <h2 style="font-family: var(--font-display); font-size: var(--text-heading-lg); margin-bottom: var(--sp-6); color: var(--color-text-primary);" data-i18n="contact.form_title">Send a Message</h2>
             <div id="alert-area"></div>
-            <div id="success-view" style="display: none;">
+            <div id="success-view" hidden>
               <div class="alert alert--success">
-                <strong>Message sent!</strong> We'll get back to you within 1–2 business days.
+                <span data-i18n="contact.sent">Message sent! We'll get back to you within 1–2 business days.</span>
               </div>
               <div style="margin-top: var(--sp-6); display: flex; gap: var(--sp-4); flex-wrap: wrap;">
                 <a href="/" class="btn btn--ghost" data-i18n="btn.back_home">Back to Home</a>
-                <a href="/events.html" class="btn btn--ghost" data-i18n="btn.view_all_events">Explore Events</a>
+                <a href="/events" class="btn btn--ghost" data-i18n="btn.view_all_events">Explore Events</a>
               </div>
             </div>
             <form id="contact-form" novalidate>
+          <div class="form-trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label" for="name" data-i18n="contact.name_label">Name <span class="req">*</span></label>
-                  <input class="form-input" id="name" type="text" placeholder="Your name" data-i18n-placeholder="contact.name_placeholder" required />
+                  <input class="form-input" id="name" type="text" autocomplete="name" maxlength="120" placeholder="Your name" data-i18n-placeholder="contact.name_placeholder" required />
                 </div>
                 <div class="form-group">
                   <label class="form-label" for="email" data-i18n="contact.email_label">Email <span class="req">*</span></label>
-                  <input class="form-input" id="email" type="email" placeholder="you@example.com" data-i18n-placeholder="contact.email_placeholder" required />
+                  <input class="form-input" id="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" data-i18n-placeholder="contact.email_placeholder" required />
                 </div>
               </div>
               <div class="form-group">
@@ -163,7 +175,7 @@
               </div>
               <div class="form-group">
                 <label class="form-label" for="message" data-i18n="contact.message_label">Message <span class="req">*</span></label>
-                <textarea class="form-textarea" id="message" placeholder="Tell us how we can help." data-i18n-placeholder="contact.message_placeholder" style="min-height: 140px;" required></textarea>
+                <textarea class="form-textarea" id="message" maxlength="4000" placeholder="Tell us how we can help." data-i18n-placeholder="contact.message_placeholder" style="min-height: 140px;" required></textarea>
               </div>
               <button type="submit" class="btn btn--primary btn--lg btn--full" id="submit-btn" data-i18n="btn.send_message">Send Message →</button>
             </form>
@@ -175,44 +187,11 @@
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/toast.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    document.getElementById('contact-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const btn     = document.getElementById('submit-btn');
-      const name    = document.getElementById('name').value.trim();
-      const email   = document.getElementById('email').value.trim();
-      const subject = document.getElementById('subject').value;
-      const message = document.getElementById('message').value.trim();
-
-      if (!name || !email || !message) {
-        document.getElementById('alert-area').innerHTML = '<div class="alert alert--error">Please fill in all required fields.</div>';
-        if (window.showToast) window.showToast('Please fill in required fields.', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Sending…';
-      document.getElementById('alert-area').innerHTML = '';
-
-      try {
-        await API.feedback.create({ name, email, category: subject, message });
-        document.getElementById('contact-form').style.display = 'none';
-        document.getElementById('success-view').style.display = 'block';
-        if (window.showToast) window.showToast('Message sent successfully!', 'success');
-      } catch(err) {
-        document.getElementById('alert-area').innerHTML = `<div class="alert alert--error">${err.message}</div>`;
-        if (window.showToast) window.showToast(err.message || 'Sending message failed.', 'error');
-        btn.disabled = false;
-        btn.textContent = 'Send Message →';
-      }
-    });
+  <script type="module">
+    UI.form(document.getElementById('contact-form'), ({ name, email, subject, message, website }) =>
+      API.feedback.create({ name, email, category: subject, message, website }));
   </script>
 </body>
 </html>

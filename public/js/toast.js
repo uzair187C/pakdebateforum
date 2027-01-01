@@ -43,9 +43,7 @@
     const closeBtn = toast.querySelector('.toast__close');
     const dismiss = () => {
       toast.classList.remove('toast--visible');
-      setTimeout(() => {
-        if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 300);
+      setTimeout(() => toast.remove(), 300);
     };
 
     closeBtn.addEventListener('click', dismiss);

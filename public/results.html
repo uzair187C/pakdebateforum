@@ -3,33 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PDF国际赛事战报 — 记录WSDC 2026内罗毕晋级、牛津WSDC总决赛执裁、WUDC索菲亚奖学金及Pre-WSDC赛事数据。" />
+  <meta name="description" content="Pak Debate Forum’s competitive record: WSDC 2026 Nairobi, Oxford WSDC, Pre-WSDC and WUDC Sofia scholarship support." />
   <meta name="keywords" content="debate results, WSDC 2026 Nairobi, Oxford WSDC, Pre-WSDC results, WUDC Sofia scholarship, Pak Debate Forum records, 辩论赛事战报, 国际赛事成绩, WSDC晋级名单, 牛津辩论赛, 辩论荣誉榜" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/results.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/results" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/results.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/results.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/results" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/results?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Results &amp; Competitive Record — Pak Debate Forum" />
   <meta property="og:description" content="Competitive outcomes, international representation, and adjudication record on the global circuit." />
-  <meta property="og:url" content="https://pakdebateforum.com/results.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/results" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 国际辩论赛事战报与荣誉榜" />
   <meta name="wechat:description" content="WSDC世界赛晋级与裁判执裁历史成绩记录。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.results">Results &amp; Competitive Record — Pak Debate Forum</title>
 
@@ -42,33 +38,48 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home / 首页", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Results / 赛事战报", "item": "https://pakdebateforum.com/results.html" }
+          { "@type": "ListItem", "position": 2, "name": "Results / 赛事战报", "item": "https://pakdebateforum.com/results" }
         ]
       }
     ]
   }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang') || 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
+      if (!l) {
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
+      }
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -207,17 +218,14 @@
             <h3 style="font-family: var(--font-display); font-size: var(--text-heading-md); margin-bottom: var(--sp-2); color: var(--color-text-primary);" data-i18n="results.ballots_title">Official Ballots &amp; Result Sheets</h3>
             <p style="color: var(--color-text-supporting); font-size: var(--text-body-sm);" data-i18n="results.ballots_desc">Downloadable results, speaker scorecards, and team rankings for past tournaments.</p>
           </div>
-          <a href="/resources.html?category=results" class="btn btn--secondary" style="flex-shrink: 0;" data-i18n="btn.browse_results">Browse Results Docs →</a>
+          <a href="/resources?category=results" class="btn btn--secondary" style="flex-shrink: 0;" data-i18n="btn.browse_results">Browse Results Docs →</a>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
 </body>
 </html>
