@@ -43,8 +43,7 @@
   <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
-    <div id="banner"></div>
-    <section class="section" id="event-body" style="padding-top: calc(var(--nav-height) + var(--sp-10));">
+    <section class="section" style="padding-top: calc(var(--nav-height) + var(--sp-10));">
       <div class="container">
         <div id="root"><div class="state-loading"><div class="spinner"></div></div></div>
       </div>
@@ -68,37 +67,22 @@
       const closedLabel = UI.t(event.status === 'upcoming' ? 'event.not_open' : event.status === 'completed' ? 'event.ended' : 'event.closed');
       document.title = `${title} — Pak Debate Forum`;
 
-      /* Events with a picture get the full-width layout */
-      if (event.image_url) {
-        document.getElementById('banner').innerHTML = UI.eventBanner(event, 'h1');
-        document.getElementById('event-body').style.paddingTop = '';
-        root.innerHTML = UI.details(event.details) + (event.poster_url ? `
-          <section class="detail-section">
-            <h2 class="detail-section__title">${UI.esc(UI.t('event.poster'))}</h2>
-            <div class="event-poster">
-              <img src="${UI.esc(event.poster_url)}" alt="${UI.esc(title)}" width="1080" height="1350" loading="lazy" decoding="async" />
-              <div>
-                <p>${UI.esc(UI.t('event.poster_text'))}</p>
-                <a href="${UI.esc(event.poster_url)}" download class="btn btn--secondary">${UI.esc(UI.t('event.poster_download'))}</a>
-              </div>
-            </div>
-          </section>` : '');
-        return;
-      }
-
       root.innerHTML = `
         <a href="/events" class="back-link">${UI.esc(UI.t('event.back_all'))}</a>
-        <div class="detail-layout">
-          <div>
+        <div class="detail-layout detail-layout--event">
+          <div class="detail-head">
             <h1 class="detail-title">${UI.esc(title)}</h1>
             <p class="detail-text">${UI.esc(I18N.db(event.slug, 'description', event.description) || UI.t('event.no_desc'))}</p>
+            ${open && event.image_url ? `<p class="detail-head__register">${UI.registerButton(event)}</p>` : ''}
             ${event.program_title ? `
               <a href="/program?id=${encodeURIComponent(event.program_id)}" class="sidebar-card related-card">
                 <span class="info-label">${UI.esc(UI.t('event.related_program'))}</span>
                 <span>${UI.esc(event.program_title)}</span>
               </a>` : ''}
           </div>
-          <aside class="sidebar-card detail-aside">
+          <div class="${event.image_url ? 'detail-side' : 'detail-side detail-aside'}">
+          ${UI.poster(event)}
+          <aside class="sidebar-card">
             <h2 class="detail-aside__title">${UI.esc(UI.t('event.details'))}</h2>
             <ul class="info-list">
               ${row('event.date', UI.dateRange(event.date_start, event.date_end))}
@@ -109,12 +93,15 @@
               ${row('event.fee', UI.eventFee(event))}
             </ul>
             <div class="detail-actions">
-              ${open ? UI.registerButton(event) : `<p class="detail-closed">${UI.esc(closedLabel)}</p>`}
+              ${open
+                ? UI.registerButton(event)
+                : `<p class="detail-closed">${UI.esc(closedLabel)}</p>`}
               <a href="/contact" class="btn btn--secondary">${UI.esc(UI.t('btn.contact_us'))}</a>
             </div>
           </aside>
-        </div>
-        ${UI.details(event.details)}`;
+          </div>
+          ${event.details ? `<div class="detail-body">${UI.details(event.details)}</div>` : ''}
+        </div>`;
     }
 
     async function load() {

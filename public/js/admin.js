@@ -393,10 +393,7 @@ const FORMS = {
     </div>
     <div class="fg"><label>Registration link (empty = form on this site)</label><input id="d-reg-url" type="url" value="${escapeHtml(d?.registration_url||'')}" placeholder="https://forms.gle/…"/></div>
     <div class="drow">
-      <div class="fg"><label>Wide picture link</label><input id="d-image" value="${escapeHtml(d?.image_url||'')}" placeholder="https://…"/></div>
-      <div class="fg"><label>Poster link</label><input id="d-poster" value="${escapeHtml(d?.poster_url||'')}" placeholder="https://…"/></div>
-    </div>
-    <div class="drow">
+      <div class="fg"><label>Poster image link</label><input id="d-image" value="${escapeHtml(d?.image_url||'')}" placeholder="https://…"/></div>
       <div class="fg"><label>Featured (shown large)</label><select id="d-featured">
         <option value="0">No</option><option value="1" ${d?.featured?'selected':''}>Yes</option>
       </select></div>
@@ -501,7 +498,7 @@ async function saveDrawer() {
         max_participants: parseInt(g('d-max'))||null,
         fee: parseInt(g('d-fee'))||0, description: g('d-desc')||null,
         fee_note: g('d-fee-note')||null, registration_url: g('d-reg-url')||null,
-        image_url: g('d-image')||null, poster_url: g('d-poster')||null, details: g('d-details')||null, featured: Number(g('d-featured')),
+        image_url: g('d-image')||null, details: g('d-details')||null, featured: Number(g('d-featured')),
       };
       _drawerId ? await API.admin.events.update(_drawerId, d) : await API.admin.events.create(d);
       loadEvents();

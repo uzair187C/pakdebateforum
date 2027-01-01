@@ -1,9 +1,9 @@
 INSERT INTO events (slug, title, type, description, venue, city, date_start, date_end, registration_deadline,
-  fee, fee_note, status, registration_url, image_url, poster_url, featured, details) VALUES
+  fee, fee_note, status, registration_url, image_url, featured, details) VALUES
 ('ramadan-debate-open-2027', 'Ramadan Debate Open 2027', 'tournament',
 'Online debating in Ramadan after iftaar? Let''s go! Join us for the 5th edition of the Ramadan Debate Open: three nights of British Parliamentary debate, with Open, Novice and Schools breaks.',
 'Discord and Zoom', 'Online', '2027-02-12', '2027-02-14', '2027-02-07',
-2500, 'PKR 2,500–3,500 per team (international USD 20–30)', 'open', 'https://forms.gle/ioWWrR8aqXHWoKQ46', '/assets/events/ramadan-debate-open-2027.webp', '/assets/events/ramadan-debate-open-2027-poster.jpg', 1,
+2500, 'PKR 2,500–3,500 per team (international USD 20–30)', 'open', 'https://forms.gle/ioWWrR8aqXHWoKQ46', '/assets/events/ramadan-debate-open-2027.webp', 1,
 '## Tournament details
 Format: British Parliamentary (BP)
 Team cap: 80 teams

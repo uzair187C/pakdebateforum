@@ -49,8 +49,7 @@ CREATE TABLE IF NOT EXISTS events (
   fee                   INTEGER DEFAULT 0, -- PKR; 0 = free
   fee_note              TEXT,              -- shown instead of fee, e.g. "PKR 2,500–3,500 per team"
   registration_url      TEXT,              -- outside form; empty = sign up on this site
-  image_url             TEXT,              -- wide picture behind the title, subject on the right
-  poster_url            TEXT,              -- poster people can download and share
+  image_url             TEXT,              -- poster
   details               TEXT,              -- "## Heading", "### Day 1", "Label: value", "- point"
   featured              INTEGER NOT NULL DEFAULT 0, -- 1 = shown large on the home and events pages
   status                TEXT    NOT NULL DEFAULT 'upcoming', -- upcoming | open | closed | completed
