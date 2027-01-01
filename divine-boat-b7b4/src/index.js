@@ -27,6 +27,8 @@
  * Static:  everything else → ASSETS (../dist, built from ../public)
  */
 
+import { databaseReady } from './database-changes.js';
+
 // ─── Helpers ───────────────────────────────────────────────
 
 const CORS_HEADERS = {
@@ -572,6 +574,8 @@ export default {
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
 
     try {
+      if (/^\/api\/(admin\/)?(events|search|registrations)/.test(path)) await databaseReady(env.DB);
+
       // ── Admin Login ──────────────────────────────────────
       if (path === '/api/admin/login' && method === 'POST') {
         if (!env.ADMIN_KEY) {
