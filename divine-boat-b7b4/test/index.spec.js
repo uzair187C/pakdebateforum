@@ -83,7 +83,10 @@ describe('event status', () => {
 describe('with data', () => {
 	const DB = env.DB;
 	const post = (path, data, bindings = withKey) => call(path, bindings, { method: 'POST', body: JSON.stringify(data) });
-	const person = { type: 'event', reference_id: 1, full_name: 'Test Person', email: 'test@example.com' };
+	const person = {
+		type: 'event', reference_id: 1, full_name: 'Test Person', email: 'test@example.com',
+		phone: 'discord: test', institution: 'N/A', team_slots: 3, judge_slots: 2,
+	};
 
 	beforeAll(async () => {
 		const statements = schema.replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
@@ -117,6 +120,16 @@ describe('with data', () => {
 		expect((await post('/api/registrations', { ...person, reference_id: 2 })).status).toBe(409);
 		expect((await post('/api/registrations', { ...person, reference_id: 4 })).status).toBe(409);
 		expect((await post('/api/registrations', { ...person, reference_id: 99 })).status).toBe(404);
+	});
+
+	it('saves team and judge slots for a tournament, and insists on them', async () => {
+		expect((await post('/api/registrations', person)).status).toBe(201);
+		expect(await DB.prepare('SELECT * FROM registrations WHERE email=?').bind(person.email).first()).toMatchObject({ team_slots: 3, judge_slots: 2, phone: 'discord: test' });
+		const other = { ...person, email: 'other@example.com' };
+		for (const bad of [{ team_slots: 0 }, { team_slots: 1.5 }, { team_slots: undefined }, { judge_slots: -1 }, { judge_slots: null }, { phone: '' }, { institution: ' ' }]) {
+			expect((await post('/api/registrations', { ...other, ...bad })).status).toBe(400);
+		}
+		expect((await post('/api/registrations', { ...other, team_slots: 1, judge_slots: 0 })).status).toBe(201);
 	});
 
 	it('leaves sign-ups to the event\'s own form when it has one', async () => {
@@ -171,7 +184,7 @@ describe('with data', () => {
 		const slugs = async () => (await DB.prepare('SELECT slug FROM events ORDER BY id').all()).results.map((e) => e.slug);
 		expect(await slugs()).toEqual(['kept', 'rdo']);
 		const event = await DB.prepare("SELECT * FROM events WHERE slug='rdo'").first();
-		expect(event).toMatchObject({ featured: 1, status: 'open', registration_url: 'https://forms.gle/ioWWrR8aqXHWoKQ46', image_url: '/assets/events/ramadan-debate-open-art.webp' });
+		expect(event).toMatchObject({ featured: 1, status: 'open', registration_url: null, image_url: '/assets/events/ramadan-debate-open-art.webp' });
 		expect(event.details).toContain('\n### Day 1: Friday, 12 February\n');
 		await DB.prepare("DELETE FROM events WHERE slug='rdo'").run();
 		await applyChanges(DB);

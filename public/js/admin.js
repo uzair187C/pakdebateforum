@@ -175,7 +175,12 @@ function exportCSV(tbodyId, headers, filename) {
   const rows = [headers];
   document.querySelectorAll(`#${tbodyId} tr`).forEach(row => {
     if (row.style.display === 'none') return;
-    const cells = Array.from(row.cells).map(c => `"${c.textContent.replace(/"/g,'""').trim()}"`);
+    const cells = Array.from(row.cells).map(c => {
+      const text = (c.querySelector('select')?.value ?? c.textContent).trim();
+      // A leading quote mark stops spreadsheets from running typed-in text as a formula
+      const safe = /^[=@]|^[+-](?![\d\s()-]*$)/.test(text) ? `'${text}` : text;
+      return `"${safe.replace(/"/g,'""')}"`;
+    });
     rows.push(cells.slice(0, headers.length));
   });
   const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
@@ -277,13 +282,17 @@ async function loadRegistrations() {
       <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(r.ref_title||'')}">${escapeHtml(tr(r.ref_title,30))}</td>
       <td><strong>${escapeHtml(r.full_name)}</strong></td>
       <td>${escapeHtml(r.email)}</td>
+      <td>${escapeHtml(r.phone||'—')}</td>
       <td>${escapeHtml(r.institution||'—')}</td>
+      <td>${r.team_slots ?? '—'}</td>
+      <td>${r.judge_slots ?? '—'}</td>
       <td>${escapeHtml(r.experience_level||'—')}</td>
+      <td style="min-width:160px;white-space:normal">${escapeHtml(r.notes||'—')}</td>
       <td>${stSelect(r.id, r.status, 'registration')}</td>
       <td>${sd(r.created_at)}</td>
       <td>${actionBtns('registration', r.id, null)}</td>
     </tr>`).join(''));
-  } catch(e) { setRows('regs-body', `<tr><td colspan="10" class="empty">${escapeHtml(e.message)}</td></tr>`); }
+  } catch(e) { setRows('regs-body', `<tr><td colspan="14" class="empty">${escapeHtml(e.message)}</td></tr>`); }
 }
 
 // ── Feedback ──────────────────────────────────────────────

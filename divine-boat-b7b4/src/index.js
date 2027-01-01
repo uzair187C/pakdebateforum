@@ -118,7 +118,7 @@ async function isLimited(limiter, req) {
 /* ── Form checks ── */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const MAX_LENGTH = {
-  full_name: 120, name: 120, email: 200, phone: 40, institution: 200,
+  full_name: 120, name: 120, email: 200, phone: 100, institution: 200,
   experience_level: 40, category: 40, notes: 2000, message: 5000,
 };
 
@@ -296,6 +296,15 @@ async function createRegistration(env, req) {
   if (b.type === 'event' && effectiveStatus(ref) !== 'open') return err('Registration for this event is not open', 409);
   if (b.type === 'event' && ref.registration_url) return err('This event has its own registration form. Please use the link on the event page.', 409);
 
+  // Tournaments are entered by a team representative, for one or more teams
+  const isTournament = b.type === 'event' && ref.type === 'tournament';
+  if (isTournament) {
+    if (!b.phone || !b.institution) return err(`Missing required field: ${b.phone ? 'institution' : 'phone'}`);
+    const whole = (value, min) => Number.isInteger(value) && value >= min && value <= 100;
+    if (!whole(b.team_slots, 1)) return err('Please enter the number of team slots');
+    if (!whole(b.judge_slots, 0)) return err('Please enter the number of judge slots');
+  }
+
   const dup = await env.DB.prepare(
     'SELECT id FROM registrations WHERE type=? AND reference_id=? AND lower(email)=?'
   ).bind(b.type, b.reference_id, b.email).first();
@@ -303,12 +312,13 @@ async function createRegistration(env, req) {
 
   const r = await env.DB.prepare(`
     INSERT INTO registrations
-      (type, reference_id, full_name, email, phone, institution, age, experience_level, notes)
-    VALUES (?,?,?,?,?,?,?,?,?)
+      (type, reference_id, full_name, email, phone, institution, age, experience_level, notes, team_slots, judge_slots)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?)
   `).bind(
     b.type, b.reference_id, b.full_name, b.email,
     b.phone || null, b.institution || null, b.age || null,
-    b.experience_level || null, b.notes || null
+    b.experience_level || null, b.notes || null,
+    isTournament ? b.team_slots : null, isTournament ? b.judge_slots : null
   ).run();
   return json({ success: true, id: r.meta.last_row_id }, 201);
 }

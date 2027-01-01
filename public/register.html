@@ -168,6 +168,13 @@
       history.back();
     });
 
+    /* Tournaments are entered on their own page, which asks about teams and judges */
+    select.addEventListener('change', () => {
+      const [kind, chosen] = select.value.split(':');
+      const event = kind === 'event' && options.events.find((e) => e.id === Number(chosen));
+      if (event && event.type === 'tournament') location.href = `${UI.eventUrl(event)}#register`;
+    });
+
     function renderHeader() {
       if (!refId) return;
       const set = (id, text) => { document.getElementById(id).textContent = text; };
