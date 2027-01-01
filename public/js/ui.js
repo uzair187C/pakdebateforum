@@ -32,8 +32,14 @@ const UI = (() => {
     });
   }
 
+  /** "12–14 Feb 2027" when both days are in one month. */
   function dateRange(start, end) {
-    return end && end !== start ? `${date(start)} – ${date(end)}` : date(start);
+    if (!end || end === start) return date(start);
+    if (start.slice(0, 7) === end.slice(0, 7)) {
+      const last = parseDay(end)?.getUTCDate();
+      return isZh() ? `${date(start)}至${last}日` : `${parseDay(start)?.getUTCDate()}–${date(end)}`;
+    }
+    return `${date(start)} – ${date(end)}`;
   }
 
   function dayAndMonth(iso) {
@@ -61,10 +67,6 @@ const UI = (() => {
     return `<a href="${esc(href)}" class="btn btn--primary ${size}"${outside ? ' target="_blank" rel="noopener"' : ''}>${esc(t('btn.register_now'))}${outside ? `<span class="sr-only"> ${esc(t('event.new_tab'))}</span>` : ''}</a>`;
   }
 
-  const poster = (e, lazy = false) => (e.image_url
-    ? `<img class="event-poster" src="${esc(e.image_url)}" alt="${esc(I18N.db(e.slug, 'title', e.title))}" width="900" height="1118"${lazy ? ' loading="lazy"' : ''} decoding="async" />`
-    : '');
-
   /**
    * Turn the plain text an admin writes into headed sections:
    * "## Heading", "### Smaller heading", "Label: value", "- point", or a sentence.
@@ -73,6 +75,8 @@ const UI = (() => {
     let html = '';
     let list = '';
     let box = false;
+    let boxes = false;
+    let section = false;
     const endList = () => { if (list) html += list === 'rows' ? '</dl>' : '</ul>'; list = ''; };
     const startList = (kind) => {
       if (list === kind) return;
@@ -81,16 +85,24 @@ const UI = (() => {
       list = kind;
     };
     const endBox = () => { endList(); if (box) html += '</div>'; box = false; };
+    const endSection = () => {
+      endBox();
+      if (boxes) html += '</div>';
+      if (section) html += '</div></section>';
+      boxes = section = false;
+    };
 
     for (const line of String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)) {
       const pair = line.match(/^([^:]{1,60}): (.+)$/);
       if (line.startsWith('### ')) {
         endBox();
-        html += `<div class="detail-box"><h3 class="detail-box__title">${esc(line.slice(4))}</h3>`;
-        box = true;
+        if (!boxes) html += '<div class="detail-columns">';
+        html += `<div><h3 class="detail-columns__title">${esc(line.slice(4))}</h3>`;
+        box = boxes = true;
       } else if (line.startsWith('## ')) {
-        endBox();
-        html += `<h2 class="detail-heading">${esc(line.slice(3))}</h2>`;
+        endSection();
+        html += `<section class="detail-section"><h2 class="detail-section__title">${esc(line.slice(3))}</h2><div>`;
+        section = true;
       } else if (line.startsWith('- ')) {
         startList('points');
         html += `<li>${esc(line.slice(2))}</li>`;
@@ -102,7 +114,7 @@ const UI = (() => {
         html += `<p class="detail-text">${esc(line)}</p>`;
       }
     }
-    endBox();
+    endSection();
     return html;
   }
 
@@ -171,25 +183,29 @@ const UI = (() => {
 
   const isFeatured = (e) => !!e.featured && e.status !== 'completed' && e.status !== 'cancelled';
 
-  /** The large card for a main event. */
-  function featuredEvent(e, heading = 'h3') {
+  /**
+   * The wide picture with the title and sign-up button over it. Used at the top of
+   * the event's own page (heading h1) and for main events on the home and events pages.
+   */
+  function eventBanner(e, heading = 'h3') {
+    const ownPage = heading === 'h1';
+    const where = [dateRange(e.date_start, e.date_end), e.venue].filter(Boolean).join(isZh() ? '，' : ', ');
+    const status = e.status === 'open'
+      ? t('event.reg_until').replace('{date}', date(e.registration_deadline || e.date_start))
+      : t({ upcoming: 'event.not_open', completed: 'event.ended' }[e.status] || 'event.closed');
     return `
-      <article class="featured-event${e.image_url ? '' : ' featured-event--plain'}">
-        ${e.image_url ? `<a href="${eventUrl(e)}" class="featured-event__media" tabindex="-1" aria-hidden="true">${poster(e, true)}</a>` : ''}
-        <div class="featured-event__body">
-          <div class="badge-row">${badge(t('event.featured'), 'accent')}${statusBadge(e.status)}</div>
-          <${heading} class="featured-event__title">${esc(I18N.db(e.slug, 'title', e.title))}</${heading}>
-          <p class="featured-event__text">${esc(I18N.db(e.slug, 'description', e.description))}</p>
-          <dl class="featured-event__facts">
-            <div><dt>${esc(t('event.date'))}</dt><dd>${esc(dateRange(e.date_start, e.date_end))}</dd></div>
-            ${e.venue ? `<div><dt>${esc(t('event.venue'))}</dt><dd>${esc(e.venue)}</dd></div>` : ''}
-            <div><dt>${esc(t('event.fee'))}</dt><dd>${esc(eventFee(e))}</dd></div>
-            ${e.registration_deadline ? `<div><dt>${esc(t('event.deadline'))}</dt><dd>${esc(date(e.registration_deadline))}</dd></div>` : ''}
-          </dl>
-          <div class="featured-event__actions">
-            ${e.status === 'open' ? registerButton(e) : ''}
-            <a href="${eventUrl(e)}" class="btn btn--secondary">${esc(t('btn.view_details'))}</a>
+      <article class="event-banner${ownPage ? ' event-banner--page' : ''}">
+        ${e.image_url ? `<img class="event-banner__image" src="${esc(e.image_url)}" alt="" width="2000" height="1000" decoding="async"${ownPage ? ' fetchpriority="high"' : ' loading="lazy"'} />` : ''}
+        <div class="event-banner__body${ownPage ? ' container' : ''}">
+          ${ownPage ? `<a href="/events" class="back-link">${esc(t('event.back_all'))}</a>` : ''}
+          <${heading} class="event-banner__title">${esc(I18N.db(e.slug, 'title', e.title))}</${heading}>
+          <p class="event-banner__when">${esc(where)}</p>
+          <p class="event-banner__text">${esc(I18N.db(e.slug, 'description', e.description))}</p>
+          <div class="event-banner__actions">
+            ${e.status === 'open' ? registerButton(e, 'btn--lg') : ''}
+            ${ownPage ? '' : `<a href="${eventUrl(e)}" class="btn btn--secondary btn--lg">${esc(t('btn.view_details'))}</a>`}
           </div>
+          <p class="event-banner__note">${esc(status)}<br>${esc(eventFee(e))}</p>
         </div>
       </article>`;
   }
@@ -345,7 +361,7 @@ const UI = (() => {
 
   return {
     esc, t, isZh, truncate, date, dateRange, dayAndMonth, fee, price, icon, badge, statusBadge, levelBadge,
-    eventFee, eventUrl, registerButton, poster, details, isFeatured, featuredEvent,
+    eventFee, eventUrl, registerButton, details, isFeatured, eventBanner,
     programCard, eventCard, skeletons, empty, noEvents, error, filterBar, form,
   };
 })();

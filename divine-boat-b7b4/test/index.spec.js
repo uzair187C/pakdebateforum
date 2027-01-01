@@ -121,7 +121,7 @@ describe('with data', () => {
 
 	it('saves every event field an admin fills in', async () => {
 		const { token } = await (await login(KEY, withKey)).json();
-		const extra = { fee_note: 'PKR 1 per team', registration_url: 'https://forms.example/b', image_url: '/p.webp', details: '## A\nB: C', featured: 1 };
+		const extra = { fee_note: 'PKR 1 per team', registration_url: 'https://forms.example/b', image_url: '/p.webp', poster_url: '/p.jpg', details: '## A\nB: C', featured: 1 };
 		const response = await call('/api/admin/events', withKey, {
 			method: 'POST', headers: { Authorization: `Bearer ${token}` },
 			body: JSON.stringify({ slug: 'new', title: 'New', type: 'tournament', date_start: '2999-03-01', ...extra }),

@@ -39,7 +39,7 @@
         "name": "Ramadan Debate Open 2027",
         "description": "The 5th edition of Pak Debate Forum's online British Parliamentary tournament, held after iftaar over three nights, with Open, Novice and Schools breaks.",
         "url": "https://pakdebateforum.com/event?id=ramadan-debate-open-2027",
-        "image": "https://pakdebateforum.com/assets/events/ramadan-debate-open-2027.webp",
+        "image": "https://pakdebateforum.com/assets/events/ramadan-debate-open-2027-poster.jpg",
         "startDate": "2027-02-12T19:30:00+05:00",
         "endDate": "2027-02-15T03:30:00+05:00",
         "organizer": {
@@ -187,7 +187,7 @@
       const wanted = status === 'upcoming' ? ['upcoming', 'open'] : [status];
       const list = status ? events.filter((e) => wanted.includes(e.status)) : events;
       el.innerHTML = list.length
-        ? list.filter(UI.isFeatured).map((e) => UI.featuredEvent(e, 'h2')).join('') + list.filter((e) => !UI.isFeatured(e)).map(row).join('')
+        ? list.filter(UI.isFeatured).map((e) => UI.eventBanner(e, 'h2')).join('') + list.filter((e) => !UI.isFeatured(e)).map(row).join('')
         : UI.empty({ title: UI.t('events.empty_title'), text: UI.t('events.empty_text') });
     }
 

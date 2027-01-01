@@ -465,7 +465,7 @@
       if (!events) return;
       const featured = events.filter(UI.isFeatured);
       const others = events.filter((e) => !featured.includes(e)).slice(0, 4);
-      document.getElementById('homepage-featured').innerHTML = featured.map((e) => UI.featuredEvent(e)).join('');
+      document.getElementById('homepage-featured').innerHTML = featured.map((e) => UI.eventBanner(e)).join('');
       el.innerHTML = events.length ? others.map((e) => UI.eventCard(e)).join('') : UI.noEvents();
       el.hidden = events.length > 0 && !others.length;
     }
