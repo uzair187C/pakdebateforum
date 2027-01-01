@@ -83,18 +83,6 @@
   background: rgba(247, 245, 239, 0.05);
 }
 
-/* Green — Academy/progression actions (#02 §13.3) */
-.btn--green {
-  background: var(--color-accent-green);
-  color: var(--color-text-on-green);
-  border-color: var(--color-accent-green);
-}
-
-.btn--green:hover {
-  background: var(--color-accent-green-active);
-  border-color: var(--color-accent-green-active);
-}
-
 /* Sizes */
 .btn--sm {
   font-size: var(--text-label-md);
@@ -110,49 +98,10 @@
   width: 100%;
 }
 
-/* Icon within button */
-.btn__icon {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-}
-
 /* ═══════════════════════════════════════════════════════════════
    2. BADGES
    #36 §32–33: Compact status indicators
    ═══════════════════════════════════════════════════════════ */
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-3);
-  font-family: var(--font-body);
-  font-size: var(--text-micro);
-  font-weight: var(--w-semibold);
-  letter-spacing: var(--track-wider);
-  text-transform: uppercase;
-  border-radius: var(--radius-sm);
-  line-height: 1.2;
-}
-
-.badge--gold {
-  background: rgba(201, 162, 74, 0.15);
-  color: var(--color-accent-gold-bright);
-  border: 1px solid rgba(201, 162, 74, 0.25);
-}
-
-.badge--green {
-  background: rgba(8, 122, 88, 0.15);
-  color: var(--color-accent-green-active);
-  border: 1px solid rgba(8, 122, 88, 0.25);
-}
-
-.badge--muted {
-  background: rgba(247, 245, 239, 0.06);
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-border-subtle);
-}
 
 /* ═══════════════════════════════════════════════════════════════
    3. CARDS
@@ -176,24 +125,8 @@
   transform: translateY(-2px);
 }
 
-.card__image {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  background: var(--color-bg-section);
-}
-
 .card__body {
   padding: var(--sp-6);
-}
-
-.card__eyebrow {
-  font-size: var(--text-micro);
-  font-weight: var(--w-semibold);
-  letter-spacing: var(--track-wider);
-  text-transform: uppercase;
-  color: var(--color-accent-gold);
-  margin-bottom: var(--sp-3);
 }
 
 .card__title {
@@ -293,12 +226,6 @@
    5. STAT
    #36 §48–50: Number + label metrics
    ═══════════════════════════════════════════════════════════ */
-
-.stat-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-8);
-}
 
 .stat {
   text-align: center;
@@ -961,72 +888,7 @@
    #36 §55–61, #03 §18, #02 §15: Dark inputs, gold focus
    ═══════════════════════════════════════════════════════════ */
 
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
-.form-field__label {
-  font-size: var(--text-label-lg);
-  font-weight: var(--w-semibold);
-  color: var(--color-text-secondary);
-}
-
-.form-field__input,
-.form-field__textarea,
-.form-field__select {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: var(--radius-md);
-  padding: var(--sp-3) var(--sp-4);
-  font-size: var(--text-body-sm);
-  color: var(--color-text-primary);
-  transition:
-    border-color var(--dur-micro) var(--ease-standard),
-    box-shadow var(--dur-micro) var(--ease-standard);
-}
-
-.form-field__input:focus,
-.form-field__textarea:focus,
-.form-field__select:focus {
-  outline: none;
-  border-color: var(--color-accent-gold);
-  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.15);
-}
-
-.form-field__input::placeholder,
-.form-field__textarea::placeholder {
-  color: var(--color-text-tertiary);
-}
-
-.form-field__textarea {
-  resize: vertical;
-  min-height: 120px;
-}
-
-.form-field__error {
-  font-size: var(--text-meta);
-  font-weight: var(--w-medium);
-  color: var(--color-error);
-}
-
-.form-field__helper {
-  font-size: var(--text-meta);
-  color: var(--color-text-tertiary);
-}
-
 /* Form grid */
-.form-grid {
-  display: grid;
-  gap: var(--sp-5);
-}
-
-@media (min-width: 768px) {
-  .form-grid--2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
 /* ═══════════════════════════════════════════════════════════════
    10. LOADING / EMPTY / ERROR STATES
@@ -1204,12 +1066,6 @@
   color: var(--color-error);
 }
 
-.alert--info {
-  background: rgba(201, 162, 74, 0.08);
-  border: 1px solid rgba(201, 162, 74, 0.2);
-  color: var(--color-accent-gold-bright);
-}
-
 /* ═══════════════════════════════════════════════════════════════
    14. INNER PAGE HERO
    #28–32: Compact hero for non-home pages
@@ -1217,10 +1073,17 @@
 
 .page-hero {
   position: relative;
-  padding-top: calc(var(--nav-height) + var(--sp-4));
-  padding-bottom: var(--sp-5);
+  padding-top: calc(var(--nav-height) + var(--sp-8));
+  padding-bottom: var(--sp-8);
   background: var(--color-bg-deep);
   overflow: hidden;
+}
+
+@media (min-width: 768px) {
+  .page-hero {
+    padding-top: calc(var(--nav-height) + var(--sp-12));
+    padding-bottom: var(--sp-10);
+  }
 }
 
 /* Atmospheric lighting for inner page heroes */
@@ -1289,24 +1152,6 @@
 /* ═══════════════════════════════════════════════════════════════
    16. ADDITIONAL BADGE VARIANTS
    ═══════════════════════════════════════════════════════════ */
-
-.badge--accent {
-  background: rgba(201, 162, 74, 0.15);
-  color: var(--color-accent-gold-bright);
-  border: 1px solid rgba(201, 162, 74, 0.25);
-}
-
-.badge--blue {
-  background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
-  border: 1px solid rgba(59, 130, 246, 0.25);
-}
-
-.badge--red {
-  background: rgba(220, 38, 38, 0.1);
-  color: #f87171;
-  border: 1px solid rgba(220, 38, 38, 0.25);
-}
 
 /* ═══════════════════════════════════════════════════════════════
    17. BACKWARD-COMPATIBLE FORM CLASSES
@@ -1401,7 +1246,6 @@
 
 .state-loading { text-align: center; padding: var(--sp-10); }
 .state-empty   { text-align: center; padding: var(--sp-10); color: var(--color-text-muted); font-size: var(--text-body-sm); }
-.state-error   { text-align: center; padding: var(--sp-10); color: var(--color-error); font-size: var(--text-body-sm); }
 
 /* ═══════════════════════════════════════════════════════════════
    21. TOAST NOTIFICATIONS SYSTEM
@@ -1514,7 +1358,7 @@
 
 [data-theme="light"] .nav__link:hover,
 [data-theme="light"] .nav__link.is-active {
-  color: #8C6A21 !important;
+  color: #7D5E1C !important;
 }
 
 [data-theme="light"] .nav__ctrl-btn {
@@ -1526,8 +1370,8 @@
 
 [data-theme="light"] .nav__ctrl-btn:hover {
   background: #F6F4EE !important;
-  border-color: #8C6A21 !important;
-  color: #8C6A21 !important;
+  border-color: #7D5E1C !important;
+  color: #7D5E1C !important;
 }
 
 [data-theme="light"] .nav__hamburger {
@@ -1552,7 +1396,7 @@
 }
 
 [data-theme="light"] .nav__drawer-link:hover {
-  color: #8C6A21 !important;
+  color: #7D5E1C !important;
 }
 
 /* Footer in Light Mode */
@@ -1592,15 +1436,9 @@
 [data-theme="light"] .sidebar-card,
 [data-theme="light"] .cta-block,
 [data-theme="light"] .split__media,
-[data-theme="light"] .section-header--boxed,
-[data-theme="light"] .program-card,
-[data-theme="light"] .event-card,
-[data-theme="light"] .resource-card,
-[data-theme="light"] .stat-card,
 [data-theme="light"] .feature-card,
 [data-theme="light"] .result-entry,
-[data-theme="light"] .resource-item,
-[data-theme="light"] .feedback-card {
+[data-theme="light"] .resource-item {
   background-color: #FFFFFF !important;
   background-image: none !important;
   border-color: rgba(201, 162, 74, 0.25) !important;
@@ -1609,19 +1447,13 @@
 }
 
 [data-theme="light"] .founding-quote,
-[data-theme="light"] blockquote,
-[data-theme="light"] .quote-block {
+[data-theme="light"] blockquote {
   background-color: #FDFBF7 !important;
   background-image: none !important;
   color: #1C1C1A !important;
-  border-left: 4px solid #8C6A21 !important;
+  border-left: 4px solid #7D5E1C !important;
   border-color: rgba(140, 106, 33, 0.35) !important;
   box-shadow: 0 2px 14px rgba(140, 106, 33, 0.08) !important;
-}
-
-[data-theme="light"] .badge--outline {
-  border-color: rgba(133, 100, 4, 0.3) !important;
-  color: #856404 !important;
 }
 
 /* Light Mode Filter Bar Buttons */
@@ -1633,9 +1465,9 @@
 
 [data-theme="light"] .filter-btn.is-active,
 [data-theme="light"] .filter-btn:hover {
-  background: #8C6A21 !important;
+  background: #7D5E1C !important;
   color: #FFFFFF !important;
-  border-color: #8C6A21 !important;
+  border-color: #7D5E1C !important;
 }
 
 /* Light Mode Form Inputs */
@@ -1650,7 +1482,7 @@
 [data-theme="light"] .form-input:focus,
 [data-theme="light"] .form-select:focus,
 [data-theme="light"] .form-textarea:focus {
-  border-color: #8C6A21 !important;
+  border-color: #7D5E1C !important;
   box-shadow: 0 0 0 3px rgba(140, 106, 33, 0.15) !important;
 }
 
@@ -1688,16 +1520,6 @@
 .card--interactive:focus-within,
 .event-row:focus-within { border-color: var(--color-border-gold); }
 
-.card__topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
-}
-
-.card__topline .card__eyebrow { margin-bottom: 0; }
-
 .card__note {
   font-size: var(--text-meta);
   line-height: 1.45;
@@ -1712,15 +1534,6 @@
 
 .card__note + .card__price,
 .card__note + p { margin-top: 2px; }
-
-.badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-top: var(--sp-4);
-}
-
-.badge-row--center { justify-content: center; }
 
 .with-icon {
   display: inline-flex;
@@ -1896,12 +1709,6 @@
 @media (max-width: 767px) {
   .form-row { gap: 0; }
 }
-
-.badge--green { color: #3DBB8F; }
-
-[data-theme="light"] .badge--green { color: #066346; }
-[data-theme="light"] .badge--blue  { color: #1D4ED8; }
-[data-theme="light"] .badge--red   { color: #B42318; }
 
 /* Clear of the fixed header when a form is swapped for its success message */
 #success-view { scroll-margin-top: calc(var(--nav-height) + var(--sp-6)); outline: none; }

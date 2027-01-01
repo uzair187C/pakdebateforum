@@ -73,11 +73,7 @@
         <a href="/programs" class="back-link">${UI.esc(UI.t('program.back_all'))}</a>
         <div class="detail-layout">
           <div>
-            <p class="eyebrow">${UI.esc(UI.t(`category.${p.category}`))}</p>
             <h1 class="detail-title">${UI.esc(title)}</h1>
-            <div class="badge-row">
-              ${UI.levelBadge(p.level)}${UI.badge(UI.t(`mode.${p.delivery_mode}`))}${p.duration ? UI.badge(p.duration) : ''}
-            </div>
             <h2 class="detail-heading">${UI.esc(UI.t('program.about_title'))}</h2>
             <p class="detail-text">${UI.esc(I18N.db(p.slug, 'description', p.description))}</p>
             ${Array.isArray(curriculum) && curriculum.length ? `

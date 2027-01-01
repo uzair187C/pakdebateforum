@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Register online for Pak Debate Forum academy programmes, tournaments and adjudication workshops." />
-  <meta name="keywords" content="debate registration, debate program application, WSDC tournament sign up, pak debate registration, 辩论课程报名, 辩论比赛报名入口, WSDC报名, 裁判认证报名" />
   <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
@@ -71,7 +70,6 @@
       <div class="container" style="max-width: 720px;">
         <a href="/programs" class="back-link" id="back-link" data-i18n="nav.back">← Back</a>
         <div class="section-header" data-reveal>
-          <p class="eyebrow" id="reg-type-label" data-i18n="register.hero_eyebrow">Registration</p>
           <h1 class="section-title" id="reg-title" data-i18n="register.hero_title">Apply</h1>
           <p class="section-subtitle" id="reg-subtitle" data-i18n="register.hero_subtitle">Complete the form below to submit your registration.</p>
         </div>
@@ -173,7 +171,6 @@
     function renderHeader() {
       if (!refId) return;
       const set = (id, text) => { document.getElementById(id).textContent = text; };
-      set('reg-type-label', UI.t(`register.${type}_eyebrow`));
       set('reg-title', params.get('name') || UI.t(`register.${type}_title`));
       set('reg-subtitle', UI.t(`register.${type}_subtitle`));
     }
@@ -202,7 +199,7 @@
     }
 
     if (refId) {
-      ['reg-type-label', 'reg-title', 'reg-subtitle'].forEach((id) => document.getElementById(id).removeAttribute('data-i18n'));
+      ['reg-title', 'reg-subtitle'].forEach((id) => document.getElementById(id).removeAttribute('data-i18n'));
       renderHeader();
     } else {
       document.getElementById('target-group').hidden = false;

@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Debate tournaments, workshops and training camps from Pak Debate Forum. See what is coming up and register online." />
-  <meta name="keywords" content="debate events, debate tournaments, Pakistan Pre-WSDC 2026, WSDC competition, debate championship, Pak Debate Forum events, 辩论赛事, 国际辩论锦标赛, 预选赛, WSDC赛事, 辩论比赛报名" />
   <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
@@ -113,8 +112,7 @@
     <section class="events-hero">
       <div class="container">
         <div class="section-header" data-reveal>
-          <p class="eyebrow" data-i18n="events.hero_eyebrow">Compete &amp; Train</p>
-          <h1 class="section-title" style="font-size: var(--text-display-lg);" data-i18n="events.hero_title">Events</h1>
+          <h1 class="section-title section-title--page" data-i18n="events.hero_title">Events</h1>
           <p class="section-subtitle" data-i18n="events.hero_subtitle">
             International tournaments, national opens, preparatory events, and community workshops — an active competitive ecosystem built around access and development.
           </p>
@@ -166,15 +164,13 @@
         <article class="event-row">
           ${day ? `<div class="event-date-box"><p class="day">${day.day}</p><p class="month">${UI.esc(day.month)}</p><p class="year">${day.year}</p></div>` : ''}
           <div class="event-info">
-            <div class="event-info__head">
-              <h2 class="event-info__title">${UI.esc(I18N.db(e.slug, 'title', e.title))}</h2>
-              ${UI.statusBadge(e.status)}
-            </div>
+            <h2 class="event-info__title">${UI.esc(I18N.db(e.slug, 'title', e.title))}</h2>
             <p class="event-info__desc">${UI.esc(I18N.db(e.slug, 'description', e.description))}</p>
             <div class="card__meta">
               ${e.city ? `<span class="with-icon">${UI.icon('pin', 14)}${UI.esc([e.city, e.venue].filter(Boolean).join(', '))}</span>` : ''}
               <span>${UI.esc(UI.t(`type.${e.type}`))}</span>
               <span>${UI.esc(UI.eventFee(e))}</span>
+              <span>${UI.esc(UI.t(`status.${e.status}`))}</span>
             </div>
           </div>
           <a href="${UI.eventUrl(e)}" class="btn btn--secondary btn--sm card__link">${UI.esc(UI.t('btn.view_details'))}</a>

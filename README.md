@@ -1,8 +1,8 @@
 # Pak Debate Forum (PDF)
 
-**Pakistan's Home for Debate Excellence & Intellectual Leadership**
+**Debate tournaments and training, founded in Pakistan**
 
-Pak Debate Forum (PDF) is Pakistan's premier platform dedicated to democratizing access to world-class debate education, critical thinking, and competitive public speaking. Designed as an institutional digital hub, PDF connects debaters, coaches, schools, and tournament organizers across the nation and internationally.
+Pak Debate Forum (PDF) opens up access to debate education, critical thinking, and competitive public speaking. Designed as an institutional digital hub, PDF connects debaters, coaches, schools, and tournament organizers across the nation and internationally.
 
 ---
 
@@ -36,6 +36,27 @@ Direct access to experienced coaches, adjudicators, and debate mentors committed
 - **Responsive Editorial Design**: Built with a sleek, cinematic dark design system featuring custom typography, atmospheric depth, and mobile-first responsiveness.
 - **Global Search & Discovery**: Deep search functionality across programs, events, resources, and coaches with real-time filtering and deep-linking support.
 - **Institutional Governance**: Secure administration system for real-time event, program, and registration management.
+
+---
+
+## Working on the site
+
+| Folder | What is in it |
+| --- | --- |
+| `public/` | The pages, styles, scripts and images. Edit these. |
+| `divine-boat-b7b4/` | The Cloudflare Worker: the API, the build script and the tests. Cloudflare builds from this folder, so its name must stay as it is. |
+| `docs/` | Design and content specifications, and past reports. Nothing here is published. |
+
+Visitors see the wording in `public/js/i18n.js` (English and Chinese), which the build writes into the pages.
+
+```
+cd divine-boat-b7b4
+npm ci
+npm run dev     # the site on your own computer
+npm test -- run # builds the site and runs the tests
+```
+
+Every merge to `main` goes live on pakdebateforum.com by itself.
 
 ---
 

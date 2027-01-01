@@ -118,12 +118,12 @@
 <body>
 
 <!-- ══════════ LOGIN ══════════ -->
-<div id="login-screen">
+<div id="login-screen" role="main">
   <div class="login-card">
     <h1>Admin Access</h1>
     <p>Pak Debate Forum Academy — Secure Dashboard</p>
     <div id="login-err" class="alert-banner err" style="display:none">Invalid admin key. Try again.</div>
-    <div class="fg"><label>Admin Key</label><input id="key-in" type="password" placeholder="Enter your admin key" autocomplete="current-password"/></div>
+    <div class="fg"><label for="key-in">Admin Key</label><input id="key-in" type="password" placeholder="Enter your admin key" autocomplete="current-password"/></div>
     <button class="btn btn--primary" style="width:100%;margin-top:.5rem" onclick="tryLogin()">Enter Dashboard →</button>
   </div>
 </div>
@@ -288,7 +288,7 @@
 <!-- ══════════ DRAWER ══════════ -->
 <div id="drawer-overlay" onclick="closeDrawer()"></div>
 <div class="drawer" id="drawer">
-  <h3 class="drawer-title" id="drawer-title">New Item</h3>
+  <h2 class="drawer-title" id="drawer-title">New Item</h2>
   <div id="drawer-body"></div>
   <div id="drawer-msg"></div>
   <div class="drawer-actions">
