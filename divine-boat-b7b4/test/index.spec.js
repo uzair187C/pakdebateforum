@@ -1,6 +1,7 @@
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, it, expect } from 'vitest';
 import worker, { effectiveStatus } from '../src';
+import { applyChanges } from '../src/database-changes.js';
 import schema from '../schema.sql?raw';
 
 const KEY = 'key-used-only-in-tests';
@@ -82,6 +83,7 @@ describe('with data', () => {
 	beforeAll(async () => {
 		const statements = schema.replace(/--.*$/gm, '').split(';').map((s) => s.trim()).filter(Boolean);
 		await DB.batch(statements.map((s) => DB.prepare(s)));
+		await applyChanges(DB);
 	});
 
 	beforeEach(async () => {
@@ -128,6 +130,24 @@ describe('with data', () => {
 		});
 		expect(response.status).toBe(201);
 		expect(await DB.prepare("SELECT * FROM events WHERE slug='new'").first()).toMatchObject(extra);
+	});
+
+	it('updates an older database once, and leaves later admin edits alone', async () => {
+		await DB.batch(['DROP TABLE events', 'DROP TABLE applied_changes',
+			`CREATE TABLE events (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT UNIQUE NOT NULL, title TEXT NOT NULL, type TEXT NOT NULL,
+				description TEXT, venue TEXT, city TEXT, date_start TEXT NOT NULL, date_end TEXT, registration_deadline TEXT,
+				max_participants INTEGER, fee INTEGER DEFAULT 0, status TEXT NOT NULL DEFAULT 'upcoming', program_id INTEGER, created_at TEXT)`,
+			"INSERT INTO events (slug, title, type, date_start) VALUES ('kept', 'Kept', 'camp', '2020-01-01')",
+		].map((s) => DB.prepare(s)));
+		await Promise.all([applyChanges(DB), applyChanges(DB)]);
+		const slugs = async () => (await DB.prepare('SELECT slug FROM events ORDER BY id').all()).results.map((e) => e.slug);
+		expect(await slugs()).toEqual(['kept', 'ramadan-debate-open-2027']);
+		const event = await DB.prepare("SELECT * FROM events WHERE slug='ramadan-debate-open-2027'").first();
+		expect(event).toMatchObject({ featured: 1, status: 'open', registration_url: 'https://forms.gle/ioWWrR8aqXHWoKQ46' });
+		expect(event.details).toContain('\n### Day 1: Friday, 12 February\n');
+		await DB.prepare("DELETE FROM events WHERE slug='ramadan-debate-open-2027'").run();
+		await applyChanges(DB);
+		expect(await slugs()).toEqual(['kept']);
 	});
 
 	it('refuses bad form input and quietly drops bots', async () => {
