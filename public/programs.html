@@ -5,31 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Explore world-class debate training programs offered by PDF Academy, the premier international debating academy. Courses include WSDC mastery, BP competitive debate, public speaking, and certified adjudication." />
   <meta name="keywords" content="debating academy, best debating academy, debate academy programs, debate courses, WSDC training, British Parliamentary course, public speaking workshop, Pak Debate Forum programs" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/programs.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/programs" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/programs.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/programs.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/programs" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/programs?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum Academy" />
   <meta property="og:title" content="Debating Academy Training Programs — Pak Debate Forum" />
   <meta property="og:description" content="Structured training from beginner to international readiness — in-person, online, and hybrid." />
-  <meta property="og:url" content="https://pakdebateforum.com/programs.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/programs" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 辩论学院课程体系与报名" />
   <meta name="wechat:description" content="WSDC与BP辩论课程培训、国际赛事报名及专业学术资源。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.programs">Debating Academy Training Programs — Pak Debate Forum</title>
 
@@ -42,52 +38,57 @@
         "@type": "ItemList",
         "name": "Pak Debate Forum Training Programs / PDF 辩论学院培训课程",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "World Schools Debate Mastery Program / WSDC 辩论大师班", "url": "https://pakdebateforum.com/program.html?slug=wsdc-mastery-2026" },
-          { "@type": "ListItem", "position": 2, "name": "Intro to Debate & Public Speaking / 辩论入门与演讲工作坊", "url": "https://pakdebateforum.com/program.html?slug=intro-workshop-free" },
-          { "@type": "ListItem", "position": 3, "name": "Certified Adjudication Training Workshop / 国际辩论裁判认证培训", "url": "https://pakdebateforum.com/program.html?slug=adjudication-workshop-cert" }
+          { "@type": "ListItem", "position": 1, "name": "World Schools Debate Mastery Program / WSDC 辩论大师班", "url": "https://pakdebateforum.com/program?slug=wsdc-mastery-2026" },
+          { "@type": "ListItem", "position": 2, "name": "Intro to Debate & Public Speaking / 辩论入门与演讲工作坊", "url": "https://pakdebateforum.com/program?slug=intro-workshop-free" },
+          { "@type": "ListItem", "position": 3, "name": "Certified Adjudication Training Workshop / 国际辩论裁判认证培训", "url": "https://pakdebateforum.com/program?slug=adjudication-workshop-cert" }
         ]
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Programs", "item": "https://pakdebateforum.com/programs.html" }
+          { "@type": "ListItem", "position": 2, "name": "Programs", "item": "https://pakdebateforum.com/programs" }
         ]
       }
     ]
   }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
       if (!l) {
-        try {
-          var langs = navigator.languages || [navigator.language || ''];
-          var hasZh = langs.some(function(lang){ return String(lang || '').toLowerCase().startsWith('zh'); });
-          var tz = typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '';
-          var chinaTz = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Urumqi', 'Asia/Harbin', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'];
-          if (hasZh || chinaTz.indexOf(tz) !== -1) { l = 'zh'; }
-        } catch(e){}
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
       }
-      l = l === 'zh' ? 'zh' : 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -117,7 +118,7 @@
         </div>
 
         <div id="programs-grid" class="grid-3">
-          <div class="state-loading"><div class="spinner"></div></div>
+          <div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div>
         </div>
       </div>
     </section>
@@ -128,131 +129,42 @@
         <h2 class="cta-block__title" data-i18n="programs.cta_title">Don't See What You Need?</h2>
         <p class="cta-block__text" data-i18n="programs.cta_text">Reach out and we'll help you find the right path.</p>
         <div class="cta-block__actions">
-          <a href="/contact.html" class="btn btn--primary btn--lg" data-i18n="btn.contact_us">Contact Us</a>
-          <a href="/register.html" class="btn btn--secondary btn--lg" data-i18n="btn.apply_academy">Apply to the Academy</a>
+          <a href="/contact" class="btn btn--primary btn--lg" data-i18n="btn.contact_us">Contact Us</a>
+          <a href="/register" class="btn btn--secondary btn--lg" data-i18n="btn.apply_academy">Apply to the Academy</a>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    let allPrograms = [];
-    let activeFilter = 'all';
+  <script type="module">
+    const el = document.getElementById('programs-grid');
+    let programs = null;
+    let category = 'all';
 
-    function levelBadge(level) {
-      const map = { beginner: 'badge--green', intermediate: 'badge--accent', advanced: 'badge--blue', all: 'badge--muted' };
-      const translatedLevel = window.I18N ? window.I18N.t(`level.${level}`) : level;
-      return `<span class="badge ${map[level] || 'badge--muted'}" data-i18n="level.${level}">${translatedLevel}</span>`;
+    function render() {
+      if (!programs) return;
+      const list = category === 'all' ? programs : programs.filter((p) => p.category === category);
+      el.innerHTML = list.length
+        ? list.map((p) => UI.programCard(p, 'h2')).join('')
+        : UI.empty({ title: UI.t('programs.empty'), text: UI.t('programs.cta_text'), iconName: 'book' });
     }
 
-    function renderGrid(programs) {
-      const el = document.getElementById('programs-grid');
-      if (!programs.length) { 
-        el.innerHTML = '<div class="state-empty" data-i18n="programs.empty">No programs found in this category.</div>'; 
-        if (window.I18N) window.I18N.translateDOM(el);
-        return; 
-      }
-      el.innerHTML = programs.map(p => {
-        const title = window.I18N ? window.I18N.db(p.slug, 'title', p.title) : p.title;
-        const rawDesc = window.I18N ? window.I18N.db(p.slug, 'desc', p.description) : p.description;
-        const desc = rawDesc ? (rawDesc.length > 150 ? rawDesc.substring(0, 150) + '…' : rawDesc) : '';
-        const translatedCat = window.I18N ? window.I18N.t(`category.${p.category}`) : p.category.replace('_', ' ');
-        const translatedMode = window.I18N ? window.I18N.t(`mode.${p.delivery_mode}`) : p.delivery_mode.replace('_', ' ');
-        const isZh = window.I18N && window.I18N.lang === 'zh';
-        const ageText = (p.age_min || p.age_max) ? `${p.age_min || ''}${p.age_max ? '–' + p.age_max + (isZh ? ' 岁' : ' yrs') : ''}` : '';
-        const coachText = p.coach_name ? ` · ${isZh ? '导师' : 'Coach'}: ${p.coach_name}` : '';
-        const priceText = p.price ? 'PKR ' + p.price.toLocaleString() : (isZh ? '咨询学费' : 'Contact for pricing');
-
-        return `
-        <article class="card card--interactive" data-reveal>
-          <div class="card__body">
-            <p class="card__eyebrow" data-i18n="category.${p.category}">${translatedCat}</p>
-            <h2 class="card__title">${title}</h2>
-            <p class="card__description">${desc}</p>
-            <div style="display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-4);">
-              ${levelBadge(p.level)}
-              <span class="badge badge--muted" data-i18n="mode.${p.delivery_mode}">${translatedMode}</span>
-              ${p.duration ? `<span class="badge badge--muted">${p.duration}</span>` : ''}
-            </div>
-          </div>
-          <div class="card__footer">
-            <div>
-              <div style="font-size: var(--text-meta); color: var(--color-text-tertiary);">
-                ${ageText}${coachText}
-              </div>
-              <div style="font-size: var(--text-body-sm); color: var(--color-accent-gold); margin-top: 2px;">
-                ${priceText}
-              </div>
-            </div>
-            <a href="/program.html?id=${p.id}" class="btn btn--primary btn--sm" data-i18n="btn.view_details">View →</a>
-          </div>
-        </article>`;
-      }).join('');
-      if (window.initReveals) window.initReveals(el);
-      if (window.I18N) window.I18N.translateDOM(el);
-    }
-
-    function applyFilter(cat, pushHistory = true) {
-      activeFilter = cat || 'all';
-      const btn = document.querySelector(`.filter-btn[data-cat="${activeFilter}"]`) || document.querySelector(`.filter-btn[data-cat="all"]`);
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
-      if (btn) {
-        btn.classList.add('is-active');
-        activeFilter = btn.dataset.cat;
-      }
-
-      if (pushHistory) {
-        const url = new URL(window.location.href);
-        if (activeFilter !== 'all') {
-          url.searchParams.set('category', activeFilter);
-        } else {
-          url.searchParams.delete('category');
-        }
-        window.history.pushState({}, '', url.toString());
-      }
-
-      const filtered = activeFilter === 'all' ? allPrograms : allPrograms.filter(p => p.category === activeFilter);
-      renderGrid(filtered);
-    }
-
-    window.onLangChange = function() {
-      applyFilter(activeFilter, false);
-    };
-
-    async function init() {
-      const params = new URLSearchParams(window.location.search);
-      const urlCat = params.get('category');
-      if (urlCat) activeFilter = urlCat;
-
+    async function load() {
+      el.innerHTML = UI.skeletons(6);
       try {
-        const { programs } = await API.programs.list();
-        allPrograms = programs;
-        applyFilter(activeFilter, false);
-      } catch(e) {
-        document.getElementById('programs-grid').innerHTML = `<div class="state-error">${e.message}</div>`;
+        ({ programs } = await API.programs.list());
+        render();
+      } catch (err) {
+        UI.error(el, err, load);
       }
     }
 
-    document.getElementById('filter-bar').addEventListener('click', e => {
-      const btn = e.target.closest('.filter-btn');
-      if (!btn) return;
-      applyFilter(btn.dataset.cat, true);
-    });
-
-    window.addEventListener('popstate', () => {
-      const params = new URLSearchParams(window.location.search);
-      const urlCat = params.get('category') || 'all';
-      applyFilter(urlCat, false);
-    });
-
-    init();
+    window.onLangChange = render;
+    UI.filterBar({ param: 'category', attr: 'cat', onChange: (value) => { category = value; render(); } });
+    load();
   </script>
 </body>
 </html>

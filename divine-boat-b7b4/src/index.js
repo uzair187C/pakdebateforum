@@ -24,7 +24,7 @@
  *          GET|POST        /api/admin/coaches
  *          PUT|DELETE      /api/admin/coaches/:id
  *
- * Static:  everything else → ASSETS (../public)
+ * Static:  everything else → ASSETS (../dist, built from ../public)
  */
 
 // ─── Helpers ───────────────────────────────────────────────
@@ -74,12 +74,16 @@ async function verifyJWT(token, secret) {
   } catch (e) { return false; }
 }
 
-function json(data, status = 200) {
+function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', ...CORS_HEADERS },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS_HEADERS, ...headers },
   });
 }
+
+/* Public lists rarely change, so browsers may reuse them for a minute */
+const publicJson = (data) =>
+  json(data, 200, { 'Cache-Control': 'public, max-age=60, stale-while-revalidate=300' });
 
 function err(message, status = 400) {
   return json({ error: message }, status);
@@ -108,6 +112,64 @@ function match(pattern, actual) {
   return params;
 }
 
+/* True when this visitor has made too many requests. Limits are set in wrangler.jsonc. */
+async function isLimited(limiter, req) {
+  if (!limiter) return false;
+  const { success } = await limiter.limit({ key: req.headers.get('CF-Connecting-IP') || 'unknown' });
+  return !success;
+}
+
+/* ── Form checks ── */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const MAX_LENGTH = {
+  full_name: 120, name: 120, email: 200, phone: 40, institution: 200,
+  experience_level: 40, category: 40, notes: 2000, message: 5000,
+};
+
+/** Trim every text field in place and return a message when one is not acceptable. */
+function checkForm(b, required) {
+  for (const [key, value] of Object.entries(b)) {
+    if (typeof value === 'string') b[key] = value.trim();
+  }
+  for (const f of required) {
+    if (b[f] === undefined || b[f] === null || b[f] === '') return `Missing required field: ${f}`;
+  }
+  for (const [f, max] of Object.entries(MAX_LENGTH)) {
+    if (b[f] === undefined || b[f] === null) continue;
+    if (typeof b[f] !== 'string') return `Invalid value: ${f}`;
+    if (b[f].length > max) return `${f} is too long (${max} characters at most)`;
+  }
+  if (!EMAIL.test(b.email)) return 'Please enter a valid email address';
+  b.email = b.email.toLowerCase();
+  return null;
+}
+
+/* ── Event status ──
+   Derived from the dates as well as the saved status, so an event closes
+   by itself when its deadline passes and completes when it is over. */
+const todayInPakistan = () => new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+
+export function effectiveStatus(event, today = todayInPakistan()) {
+  if (event.status === 'cancelled' || event.status === 'completed') return event.status;
+  const day = (value) => String(value || '').slice(0, 10);
+  if (day(event.date_end || event.date_start) < today) return 'completed';
+  const lastDay = day(event.registration_deadline || event.date_start);
+  if (event.status === 'open' && lastDay < today) return 'closed';
+  return event.status;
+}
+
+const withStatus = (event) => ({ ...event, status: effectiveStatus(event) });
+
+/** Update only the columns present in the request, so the others keep their values. */
+async function updateRow(env, table, id, b, columns, notEmpty) {
+  const fields = columns.filter((c) => b[c] !== undefined && !(notEmpty.includes(c) && (b[c] === null || b[c] === '')));
+  if (fields.length) {
+    await env.DB.prepare(`UPDATE ${table} SET ${fields.map((c) => `${c}=?`).join(', ')} WHERE id=?`)
+      .bind(...fields.map((c) => (b[c] === '' ? null : b[c])), id).run();
+  }
+  return json({ success: true });
+}
+
 // ─── Public Handlers ───────────────────────────────────────
 
 async function listPrograms(env) {
@@ -118,7 +180,7 @@ async function listPrograms(env) {
     WHERE p.active = 1
     ORDER BY p.category, p.level
   `).all();
-  return json({ programs: results });
+  return publicJson({ programs: results });
 }
 
 async function getProgram(env, id) {
@@ -136,21 +198,21 @@ async function listCoaches(env) {
   const { results } = await env.DB.prepare(
     'SELECT * FROM coaches WHERE active = 1 ORDER BY name'
   ).all();
-  return json({ coaches: results });
+  return publicJson({ coaches: results });
 }
 
 async function listEvents(env, url) {
-  const s = url.searchParams.get('status') || 'upcoming,open';
-  const vals = s.split(',');
-  const placeholders = vals.map(() => '?').join(',');
+  const wanted = (url.searchParams.get('status') || 'upcoming,open').split(',');
   const { results } = await env.DB.prepare(`
     SELECT e.*, p.title AS program_title
     FROM events e
     LEFT JOIN programs p ON e.program_id = p.id
-    WHERE e.status IN (${placeholders})
     ORDER BY e.date_start ASC
-  `).bind(...vals).all();
-  return json({ events: results });
+  `).all();
+  const events = results.map(withStatus).filter((e) => wanted.includes('all') || wanted.includes(e.status));
+  // What is next comes first, then past events from the most recent back
+  const past = events.filter((e) => e.status === 'completed').reverse();
+  return publicJson({ events: [...events.filter((e) => e.status !== 'completed'), ...past] });
 }
 
 async function getEvent(env, id) {
@@ -164,7 +226,7 @@ async function getEvent(env, id) {
   const rc = await env.DB.prepare(
     'SELECT COUNT(*) AS cnt FROM registrations WHERE type = ? AND reference_id = ?'
   ).bind('event', row.id).first();
-  return json({ event: { ...row, registration_count: rc ? rc.cnt : 0 } });
+  return json({ event: { ...withStatus(row), registration_count: rc ? rc.cnt : 0 } });
 }
 
 async function listResources(env, url) {
@@ -172,23 +234,27 @@ async function listResources(env, url) {
   const { results } = cat
     ? await env.DB.prepare('SELECT * FROM resources WHERE active=1 AND category=? ORDER BY created_at DESC').bind(cat).all()
     : await env.DB.prepare('SELECT * FROM resources WHERE active=1 ORDER BY category, created_at DESC').all();
-  return json({ resources: results });
+  return publicJson({ resources: results });
 }
 
 async function createRegistration(env, req) {
+  if (await isLimited(env.FORM_LIMITER, req)) return err('Too many attempts. Please wait a minute and try again.', 429);
   const b = await body(req);
-  if (!b) return err('Invalid JSON');
-  for (const f of ['type', 'reference_id', 'full_name', 'email']) {
-    if (!b[f]) return err(`Missing required field: ${f}`);
-  }
+  if (!b || typeof b !== 'object') return err('Invalid JSON');
+  if (b.website) return json({ success: true }, 201); // hidden field, only bots fill it in
+  const problem = checkForm(b, ['type', 'reference_id', 'full_name', 'email']);
+  if (problem) return err(problem);
   if (!['event', 'program'].includes(b.type)) return err('type must be event or program');
+  if (b.age && !(Number(b.age) >= 5 && Number(b.age) <= 100)) return err('Please enter a valid age');
 
-  const tbl = b.type === 'event' ? 'events' : 'programs';
-  const ref = await env.DB.prepare(`SELECT id FROM ${tbl} WHERE id = ?`).bind(b.reference_id).first();
+  const ref = b.type === 'event'
+    ? await env.DB.prepare('SELECT * FROM events WHERE id = ?').bind(b.reference_id).first()
+    : await env.DB.prepare('SELECT id FROM programs WHERE id = ? AND active = 1').bind(b.reference_id).first();
   if (!ref) return err(`${b.type} not found`, 404);
+  if (b.type === 'event' && effectiveStatus(ref) !== 'open') return err('Registration for this event is not open', 409);
 
   const dup = await env.DB.prepare(
-    'SELECT id FROM registrations WHERE type=? AND reference_id=? AND email=?'
+    'SELECT id FROM registrations WHERE type=? AND reference_id=? AND lower(email)=?'
   ).bind(b.type, b.reference_id, b.email).first();
   if (dup) return err('This email is already registered for this item', 409);
 
@@ -205,11 +271,12 @@ async function createRegistration(env, req) {
 }
 
 async function createFeedback(env, req) {
+  if (await isLimited(env.FORM_LIMITER, req)) return err('Too many attempts. Please wait a minute and try again.', 429);
   const b = await body(req);
-  if (!b) return err('Invalid JSON');
-  for (const f of ['name', 'email', 'category', 'message']) {
-    if (!b[f]) return err(`Missing required field: ${f}`);
-  }
+  if (!b || typeof b !== 'object') return err('Invalid JSON');
+  if (b.website) return json({ success: true }, 201); // hidden field, only bots fill it in
+  const problem = checkForm(b, ['name', 'email', 'category', 'message']);
+  if (problem) return err(problem);
   const r = await env.DB.prepare(
     'INSERT INTO feedback (name, email, category, message) VALUES (?,?,?,?)'
   ).bind(b.name, b.email, b.category, b.message).run();
@@ -227,8 +294,8 @@ async function globalSearch(env, url) {
     const term = `%${escapedQuery}%`;
 
     const [programs, events, resources, coaches] = await Promise.all([
-      env.DB.prepare("SELECT id, title, category, level, description FROM programs WHERE active=1 AND (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
-      env.DB.prepare("SELECT id, title, type, venue, city, description FROM events WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR city LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
+      env.DB.prepare("SELECT id, slug, title, category, level, description FROM programs WHERE active=1 AND (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
+      env.DB.prepare("SELECT id, slug, title, type, venue, city, description, date_start, date_end, registration_deadline, status FROM events WHERE (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR city LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
       env.DB.prepare("SELECT id, title, category, description, url, file_type FROM resources WHERE active=1 AND (title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\' OR category LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
       env.DB.prepare("SELECT id, name, title, expertise, bio FROM coaches WHERE active=1 AND (name LIKE ? ESCAPE '\\' OR bio LIKE ? ESCAPE '\\' OR expertise LIKE ? ESCAPE '\\') LIMIT 10").bind(term, term, term).all(),
     ]);
@@ -237,7 +304,7 @@ async function globalSearch(env, url) {
       query: safeQuery,
       results: {
         programs: programs.results || [],
-        events: events.results || [],
+        events: (events.results || []).map(withStatus),
         resources: resources.results || [],
         coaches: coaches.results || []
       }
@@ -261,14 +328,14 @@ async function adminStats(env) {
     env.DB.prepare('SELECT COUNT(*) AS c FROM resources WHERE active=1').first(),
     env.DB.prepare("SELECT COUNT(*) AS c FROM registrations WHERE status='pending'").first(),
     env.DB.prepare("SELECT COUNT(*) AS c FROM feedback WHERE status='new'").first(),
-    env.DB.prepare("SELECT COUNT(*) AS c FROM events WHERE status IN ('open','upcoming')").first(),
+    env.DB.prepare('SELECT status, date_start, date_end, registration_deadline FROM events').all(),
   ]);
   return json({
     stats: {
       events: events.c, programs: programs.c, coaches: coaches.c,
       registrations: registrations.c, feedback: feedback.c, resources: resources.c,
       pending_registrations: pendingRegs.c, new_feedback: newFeedback.c,
-      open_events: openEvents.c,
+      open_events: openEvents.results.filter((e) => ['open', 'upcoming'].includes(effectiveStatus(e))).length,
     }
   });
 }
@@ -306,18 +373,9 @@ async function adminCreateEvent(env, req) {
 async function adminUpdateEvent(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
-  await env.DB.prepare(`
-    UPDATE events SET status=COALESCE(?,status), title=COALESCE(?,title),
-      description=COALESCE(?,description), venue=COALESCE(?,venue), city=COALESCE(?,city),
-      date_start=COALESCE(?,date_start), date_end=?, registration_deadline=?,
-      max_participants=COALESCE(?,max_participants), fee=COALESCE(?,fee)
-    WHERE id=?
-  `).bind(
-    b.status||null, b.title||null, b.description||null, b.venue||null, b.city||null,
-    b.date_start||null, b.date_end||null, b.registration_deadline||null,
-    b.max_participants??null, b.fee??null, id
-  ).run();
-  return json({ success: true });
+  return updateRow(env, 'events', id, b,
+    ['title', 'type', 'description', 'venue', 'city', 'date_start', 'date_end', 'registration_deadline', 'max_participants', 'fee', 'status'],
+    ['title', 'type', 'date_start', 'status']);
 }
 
 async function adminDeleteEvent(env, id) {
@@ -358,18 +416,9 @@ async function adminCreateProgram(env, req) {
 async function adminUpdateProgram(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
-  await env.DB.prepare(`
-    UPDATE programs SET
-      title=COALESCE(?,title), category=COALESCE(?,category), level=COALESCE(?,level),
-      delivery_mode=COALESCE(?,delivery_mode), description=COALESCE(?,description),
-      price=?, schedule=?, duration=?, active=COALESCE(?,active), coach_id=?
-    WHERE id=?
-  `).bind(
-    b.title||null, b.category||null, b.level||null, b.delivery_mode||null,
-    b.description||null, b.price??null, b.schedule||null, b.duration||null,
-    b.active??null, b.coach_id||null, id
-  ).run();
-  return json({ success: true });
+  return updateRow(env, 'programs', id, b,
+    ['title', 'category', 'level', 'delivery_mode', 'description', 'price', 'schedule', 'duration', 'active', 'coach_id'],
+    ['title', 'category', 'level', 'delivery_mode', 'description', 'active']);
 }
 
 async function adminDeleteProgram(env, id) {
@@ -464,13 +513,9 @@ async function adminCreateResource(env, req) {
 async function adminUpdateResource(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
-  await env.DB.prepare(`
-    UPDATE resources SET
-      title=COALESCE(?,title), category=COALESCE(?,category),
-      description=?, url=COALESCE(?,url), file_type=COALESCE(?,file_type)
-    WHERE id=?
-  `).bind(b.title||null, b.category||null, b.description||null, b.url||null, b.file_type||null, id).run();
-  return json({ success: true });
+  return updateRow(env, 'resources', id, b,
+    ['title', 'category', 'description', 'url', 'file_type'],
+    ['title', 'category', 'url', 'file_type']);
 }
 
 async function adminDeleteResource(env, id) {
@@ -498,16 +543,9 @@ async function adminCreateCoach(env, req) {
 async function adminUpdateCoach(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
-  await env.DB.prepare(`
-    UPDATE coaches SET
-      name=COALESCE(?,name), title=COALESCE(?,title), bio=?,
-      expertise=?, image_url=?, active=COALESCE(?,active)
-    WHERE id=?
-  `).bind(
-    b.name||null, b.title||null, b.bio||null,
-    b.expertise||null, b.image_url||null, b.active??null, id
-  ).run();
-  return json({ success: true });
+  return updateRow(env, 'coaches', id, b,
+    ['name', 'title', 'bio', 'expertise', 'image_url', 'active'],
+    ['name', 'title', 'active']);
 }
 
 async function adminDeleteCoach(env, id) {
@@ -527,19 +565,7 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    if (!path.startsWith('/api/')) {
-      let res = await env.ASSETS.fetch(request);
-      if (res.status === 404 && !path.includes('.')) {
-        const cleanUrl = new URL(request.url);
-        cleanUrl.pathname = path === '/' ? '/index.html' : path + '.html';
-        const htmlReq = new Request(cleanUrl.toString(), request);
-        const htmlRes = await env.ASSETS.fetch(htmlReq);
-        if (htmlRes.status < 400) {
-          return htmlRes;
-        }
-      }
-      return res;
-    }
+    if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
 
     try {
       // ── Admin Login ──────────────────────────────────────
@@ -548,6 +574,7 @@ export default {
           console.error('ADMIN_KEY is not set. Run: npx wrangler secret put ADMIN_KEY');
           return err('Admin login is not configured', 503);
         }
+        if (await isLimited(env.LOGIN_LIMITER, request)) return err('Too many attempts. Please wait a minute and try again.', 429);
         const b = await body(request);
         if (b?.key === env.ADMIN_KEY) {
           const token = await signJWT({ admin: true, exp: Math.floor(Date.now()/1000) + (60*60*24) }, env.ADMIN_KEY);

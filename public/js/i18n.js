@@ -12,6 +12,50 @@ const I18N = {
    * ENGLISH DICTIONARY
    * ══════════════════════════════════════════════════════════ */
   en: {
+    /* ── Shared states, forms and errors ────── */
+    "btn.try_again": "Try Again",
+    "btn.watch": "Watch Video",
+    "status.closed": "Registration Closed",
+    "program.years": "years",
+    "program.coach": "Coach",
+    "event.ended": "This event has ended",
+    "events.none_title": "No Upcoming Events Right Now",
+    "events.none_text": "New tournaments and workshops are announced here first. Get in touch to hear about the next one.",
+    "state.error_title": "Something Went Wrong",
+    "state.error_text": "We couldn't load this right now. Check your connection and try again.",
+    "resources.soon": "Coming soon",
+    "form.required": "Please fill in this field.",
+    "form.email": "Please enter a valid email address, like name@example.com.",
+    "form.age": "Please enter an age between 8 and 99.",
+    "form.sending": "Sending…",
+    "form.offline": "We couldn't reach the server. Check your connection and try again.",
+    "contact.sent": "Message sent! We'll get back to you within 1–2 business days.",
+    "register.target_label": "Programme or Event",
+    "register.choose": "— Select a programme or event —",
+    "register.choose_failed": "Could not load the list. Please refresh the page.",
+    "register.group_programs": "Academy Programmes",
+    "register.group_events": "Events Open for Registration",
+    "register.event_eyebrow": "Event Registration",
+    "register.event_title": "Event Registration",
+    "register.event_subtitle": "Complete the form to register for this event. Our team will contact you to confirm your place.",
+    "register.program_eyebrow": "Programme Application",
+    "register.program_title": "Programme Application",
+    "register.program_subtitle": "Complete the form to apply for this programme. Our team will follow up within 2 business days.",
+    "register.received": "Your registration has been received (reference {id}). We will contact you at {email} shortly.",
+    "nav.search": "Search",
+    "nav.dark": "Dark mode",
+    "nav.light": "Light mode",
+    "nav.switch_lang": "Switch language",
+    "nav.switch_theme": "Switch between dark and light mode",
+    "e404.eyebrow": "404 Error",
+    "e404.title": "Motion Not Found",
+    "e404.text": "The page you are looking for does not exist or has moved.",
+    "e500.eyebrow": "Temporary Problem",
+    "e500.title": "We'll Be Right Back",
+    "e500.text": "Something went wrong on our side. Please try again in a moment.",
+    "search.count": "{n} results for “{q}”",
+    "search.count_one": "1 result for “{q}”",
+
     /* ── Nav & Header ───────────────────────── */
     'nav.home': 'Home',
     'nav.about': 'About',
@@ -267,6 +311,8 @@ const I18N = {
     'register.age_placeholder': 'Your age',
     'register.inst_label': 'Institution / School / University',
     'register.inst_placeholder': 'Name of your institution',
+    'register.exp_choose': '— Select —',
+    'contact.form_title': 'Send a Message',
     'register.exp_label': 'Debate Experience Level',
     'register.exp_beginner': 'Beginner (0-1 years)',
     'register.exp_intermediate': 'Intermediate (1-3 years)',
@@ -472,6 +518,50 @@ const I18N = {
    * CHINESE (SIMPLIFIED zh-CN) DICTIONARY
    * ══════════════════════════════════════════════════════════ */
   zh: {
+    /* ── Shared states, forms and errors ────── */
+    "btn.try_again": "重试",
+    "btn.watch": "观看视频",
+    "status.closed": "报名已截止",
+    "program.years": "岁",
+    "program.coach": "导师",
+    "event.ended": "该赛事已结束",
+    "events.none_title": "暂无即将举行的赛事",
+    "events.none_text": "新的赛事与工作坊将首先在此公布。欢迎联系我们，获取最新消息。",
+    "state.error_title": "出现问题",
+    "state.error_text": "暂时无法加载内容，请检查网络后重试。",
+    "resources.soon": "即将上线",
+    "form.required": "请填写此项。",
+    "form.email": "请输入有效的邮箱地址，例如 name@example.com。",
+    "form.age": "请输入 8 至 99 之间的年龄。",
+    "form.sending": "提交中…",
+    "form.offline": "无法连接服务器，请检查网络后重试。",
+    "contact.sent": "消息已发送！我们将在 1–2 个工作日内回复您。",
+    "register.target_label": "课程或赛事",
+    "register.choose": "— 请选择课程或赛事 —",
+    "register.choose_failed": "无法加载列表，请刷新页面。",
+    "register.group_programs": "学院课程",
+    "register.group_events": "开放报名的赛事",
+    "register.event_eyebrow": "赛事报名",
+    "register.event_title": "赛事在线报名",
+    "register.event_subtitle": "请填写表格报名参加此赛事。我们的团队将与您联系确认名额。",
+    "register.program_eyebrow": "课程申请",
+    "register.program_title": "课程在线申请",
+    "register.program_subtitle": "请填写表格申请此课程。我们的团队将在 2 个工作日内与您联系。",
+    "register.received": "我们已收到您的报名（编号 {id}），并将尽快通过 {email} 与您联系。",
+    "nav.search": "搜索",
+    "nav.dark": "深色模式",
+    "nav.light": "浅色模式",
+    "nav.switch_lang": "切换语言",
+    "nav.switch_theme": "切换深色或浅色模式",
+    "e404.eyebrow": "404 错误",
+    "e404.title": "页面未找到",
+    "e404.text": "您访问的页面不存在或已移动。",
+    "e500.eyebrow": "临时故障",
+    "e500.title": "我们很快回来",
+    "e500.text": "服务器出现问题，请稍后重试。",
+    "search.count": "“{q}” 共有 {n} 条结果",
+    "search.count_one": "“{q}” 共有 1 条结果",
+
     /* ── Nav & Header ───────────────────────── */
     'nav.home': '首页',
     'nav.about': '关于我们',
@@ -728,6 +818,8 @@ const I18N = {
     'register.age_placeholder': '输入您的年龄',
     'register.inst_label': '就读院校 / 学校',
     'register.inst_placeholder': '输入学校或机构名称',
+    'register.exp_choose': '— 请选择 —',
+    'contact.form_title': '发送消息',
     'register.exp_label': '辩论经验水平',
     'register.exp_beginner': '初学者 (0-1 年)',
     'register.exp_intermediate': '中级 (1-3 年)',
@@ -903,7 +995,7 @@ const I18N = {
     'register.subtitle': '请填写下方表单，提交您的课程或赛事报名申请。',
     'register.institution_label': '学校 / 大学 / 机构名称',
     'register.success_title': '报名申请已提交！',
-    'register.success_msg': '感谢您的报名。我们的团队将尽快审核您的申请并发送确认邮件。',
+    'register.success_msg': '感谢您的报名。我们的团队将尽快审核您的申请并与您联系。',
     'feedback.eyebrow': '意见与建议',
     'feedback.title': '意见与反馈中心',
     'feedback.subtitle': '您的建议有助于我们完善课程设计、赛事组织与教练服务，每一条反馈都将由团队认真审阅。',
@@ -939,7 +1031,8 @@ const I18N = {
   },
 
   db(slug, field, defaultVal) {
-    if (!slug) return defaultVal || '';
+    /* English always comes from the database, so edits made in the admin panel show up. */
+    if (!slug || this.lang !== 'zh') return defaultVal || '';
     const key = `db.${slug}.${field}`;
     const translated = this.t(key);
     if (translated && translated !== key) return translated;
@@ -981,7 +1074,10 @@ const I18N = {
       if (key && el.tagName.toLowerCase() !== 'title') {
         const val = this.t(key);
         if (val !== key || !el.textContent.trim()) {
+          /* Keep the required-field marker that sits inside form labels. */
+          const marker = el.querySelector(':scope > .req');
           el.textContent = val;
+          if (marker) el.append(' ', marker);
         }
       }
     });
@@ -1030,7 +1126,7 @@ const I18N = {
   },
 
   async autoDetectGeo() {
-    if (typeof window === 'undefined' || localStorage.getItem('pdf_lang')) return;
+    if (localStorage.getItem('pdf_lang') || new URLSearchParams(location.search).has('lang')) return;
     try {
       const res = await fetch('/api/geo');
       if (res.ok) {
@@ -1045,10 +1141,8 @@ const I18N = {
   },
 
   init() {
-    let saved = localStorage.getItem('pdf_lang');
-    if (!saved) {
-      saved = this.detectChinaLocale();
-    }
+    const fromUrl = new URLSearchParams(location.search).get('lang');
+    const saved = fromUrl || localStorage.getItem('pdf_lang') || this.detectChinaLocale();
     this.lang = saved === 'zh' ? 'zh' : 'en';
     document.documentElement.setAttribute('lang', this.lang === 'zh' ? 'zh-CN' : 'en');
     this.translateDOM();
@@ -1056,5 +1150,9 @@ const I18N = {
   }
 };
 
-if (typeof window !== 'undefined') window.I18N = I18N;
+if (typeof window !== 'undefined') {
+  window.I18N = I18N;
+  /* The inline script in <head> has already picked the language. */
+  I18N.lang = document.documentElement.lang.startsWith('zh') ? 'zh' : 'en';
+}
 if (typeof module !== 'undefined') module.exports = I18N;

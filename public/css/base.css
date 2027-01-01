@@ -14,52 +14,69 @@
 }
 
 html {
+  background-color: var(--color-bg-page);
+  color-scheme: dark;
   scroll-behavior: smooth;
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
-  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   scroll-padding-top: calc(var(--nav-height) + 1rem);
 }
 
 body {
-  background-color: var(--color-bg-page);
-  background-image:
-    /* Fixed ambient gold spotlight (top-left) */
-    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(201, 162, 74, 0.045) 0%, transparent 70%),
-    /* Fixed ambient emerald spotlight (right-mid) */
-    radial-gradient(ellipse 60% 45% at 85% 55%, rgba(8, 122, 88, 0.035) 0%, transparent 70%),
-    /* Fixed deep bottom atmosphere glow */
-    radial-gradient(ellipse 80% 40% at 50% 90%, rgba(201, 162, 74, 0.025) 0%, transparent 80%),
-    /* Micro-mesh dot texture (32px pattern) */
-    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
-  background-attachment: fixed, fixed, fixed, scroll;
   color: var(--color-text-primary);
   font-family: var(--font-body);
   font-size: var(--text-body-md);
   font-weight: var(--w-regular);
   line-height: var(--lh-body);
   overflow-x: hidden;
+  overflow-x: clip;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
+
+/* Ambient light behind the page. A fixed layer scrolls smoothly everywhere;
+   background-attachment: fixed stutters, and iOS ignores it. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 10%, rgba(201, 162, 74, 0.045) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 85% 55%, rgba(8, 122, 88, 0.035) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 40% at 50% 90%, rgba(201, 162, 74, 0.025) 0%, transparent 80%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
+}
+
+[data-theme="light"] { color-scheme: light; }
+
+/* Hold the page still while the mobile menu is open */
+.no-scroll { overflow: hidden; }
+
+[hidden] { display: none !important; }
 
 body > main {
   flex: 1;
 }
 
-/* Light Mode Body Background Override */
-[data-theme="light"] body {
-  background-color: var(--color-bg-page);
-  background-image:
+h1, h2, h3 { text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+
+button, a, select, label { touch-action: manipulation; }
+
+[data-theme="light"] body::before {
+  background:
     radial-gradient(ellipse 70% 50% at 15% 10%, rgba(140, 106, 33, 0.03) 0%, transparent 70%),
     radial-gradient(ellipse 60% 45% at 85% 55%, rgba(8, 122, 88, 0.02) 0%, transparent 70%),
     radial-gradient(rgba(28, 28, 26, 0.025) 1px, transparent 1px);
   background-size: 100% 100%, 100% 100%, 32px 32px;
-  color: var(--color-text-primary);
 }
 
 /* Chinese Typography Normalization */
@@ -259,6 +276,15 @@ input, textarea, select {
   flex-shrink: 0;
 }
 
+/* Centred headings get a line on both sides */
+.section-header--center .eyebrow::after {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
 .section-title {
   font-family: var(--font-display);
   font-size: var(--text-display-md);
@@ -339,6 +365,13 @@ input, textarea, select {
 
 .skip-link:focus {
   transform: translateY(0);
+}
+
+/* ═══ TOUCH ══════════════════════════════════════════════════ */
+/* iOS zooms the page when a field under 16px is focused       */
+
+@media (pointer: coarse) {
+  input, textarea, select { font-size: 1rem !important; }
 }
 
 /* ═══ REDUCED MOTION ═════════════════════════════════════════ */

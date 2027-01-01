@@ -3,33 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PDF学术资源中心 — 免费下载WSDC赛制指南、BP辩论手册、100精选辩题集、驳论与立论模板及视频教程。" />
+  <meta name="description" content="Debate format guides, practice motions, adjudication material and training videos from Pak Debate Forum." />
   <meta name="keywords" content="debate resources, WSDC format guide, BP debate handbook, practice debate motions, rebuttal guide, debate materials, Pak Debate Forum resources, 辩论资源, WSDC赛制指南, BP辩论手册, 辩题集, 驳论技巧, 辩论资料下载" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/resources.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/resources" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/resources.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/resources.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/resources" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/resources?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Debate Resources &amp; Handbooks — Pak Debate Forum" />
   <meta property="og:description" content="Free open-access debate materials: WSDC format guide, BP handbook, motion banks, and adjudication rubrics." />
-  <meta property="og:url" content="https://pakdebateforum.com/resources.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/resources" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 辩论学术指南与100辩题集下载" />
   <meta name="wechat:description" content="WSDC与BP赛制指南、驳论技巧模板及视频讲座免费获取。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.resources">Debate Resources &amp; Handbooks — Pak Debate Forum</title>
 
@@ -56,33 +52,48 @@
         "@type": "BreadcrumbList",
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://pakdebateforum.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://pakdebateforum.com/resources.html" }
+          { "@type": "ListItem", "position": 2, "name": "Resources", "item": "https://pakdebateforum.com/resources" }
         ]
       }
     ]
   }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang') || 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
+      if (!l) {
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
+      }
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -113,7 +124,7 @@
         </div>
 
         <div id="resources-list">
-          <div class="state-loading"><div class="spinner"></div></div>
+          <div class="skeleton skeleton--row" aria-hidden="true"></div><div class="skeleton skeleton--row" aria-hidden="true"></div><div class="skeleton skeleton--row" aria-hidden="true"></div><div class="skeleton skeleton--row" aria-hidden="true"></div><div class="skeleton skeleton--row" aria-hidden="true"></div>
         </div>
 
       </div>
@@ -125,113 +136,59 @@
         <h2 class="cta-block__title" data-i18n="resources.cta_title">Looking for Something Specific?</h2>
         <p class="cta-block__text" data-i18n="resources.cta_text">Contact us with requests for specific debate formats, motion lists, or training materials.</p>
         <div class="cta-block__actions">
-          <a href="/contact.html" class="btn btn--primary btn--lg" data-i18n="btn.contact_us">Get in Touch</a>
+          <a href="/contact" class="btn btn--primary btn--lg" data-i18n="btn.contact_us">Get in Touch</a>
         </div>
       </div>
     </section>
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    const ICONS = { pdf: '📄', video: '🎬', link: '🔗', doc: '📝' };
-    let currentResourcesList = [];
-    let currentCategoryFilter = '';
+  <script type="module">
+    const el = document.getElementById('resources-list');
+    let resources = null;
+    let category = '';
 
-    function render(resources) {
-      currentResourcesList = resources;
-      const el = document.getElementById('resources-list');
-      if (!resources.length) {
-        el.innerHTML = `
-          <div class="state-message">
-            <div class="state-message__icon">📚</div>
-            <p class="state-message__title" data-i18n="resources.empty">No Resources Yet</p>
-            <p class="state-message__text" data-i18n="resources.empty_text">No resources in this category yet. Check back soon.</p>
-          </div>`;
-        if (window.I18N) window.I18N.translateDOM(el);
-        return;
-      }
-      el.innerHTML = resources.map(r => {
-        const catTranslated = window.I18N ? window.I18N.t(`category.${r.category}`) : r.category;
-        const fileTypeTranslated = window.I18N ? window.I18N.t(`filetype.${r.file_type}`) : r.file_type;
-        const rTitle = window.I18N ? window.I18N.db(r.slug, 'title', r.title) : r.title;
-        const rDesc = window.I18N ? window.I18N.db(r.slug, 'description', r.description || '') : (r.description || '');
-        return `
-        <div class="resource-item" data-reveal>
-          <div class="resource-icon">${ICONS[r.file_type] || '🔗'}</div>
-          <div style="flex: 1;">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-4); flex-wrap: wrap;">
-              <div>
-                <p class="resource-title">${rTitle}</p>
-                ${rDesc ? `<p class="resource-desc">${rDesc}</p>` : ''}
-              </div>
-              <div style="display: flex; gap: var(--sp-2); align-items: center; flex-shrink: 0;">
-                <span class="badge badge--muted" data-i18n="category.${r.category}">${catTranslated}</span>
-                <span class="badge badge--muted" data-i18n="filetype.${r.file_type}">${fileTypeTranslated}</span>
-              </div>
-            </div>
+    function item(r) {
+      // Entries without a real file behind them say so instead of opening a dead link.
+      const ready = /^(https?:\/\/|\/)/i.test(r.url || '') && !/^https?:\/\/(www\.)?example\.(com|org|net)(\/|$)/i.test(r.url);
+      const desc = I18N.db(r.slug, 'description', r.description);
+      return `
+        <article class="resource-item">
+          <div class="resource-icon">${UI.icon(r.file_type)}</div>
+          <div class="resource-body">
+            <h2 class="resource-title">${UI.esc(I18N.db(r.slug, 'title', r.title))}</h2>
+            ${desc ? `<p class="resource-desc">${UI.esc(desc)}</p>` : ''}
+            <div class="badge-row">${UI.badge(UI.t(`category.${r.category}`))}${UI.badge(UI.t(`filetype.${r.file_type}`))}</div>
           </div>
-          <a href="${r.url}" target="_blank" rel="noopener" class="btn btn--ghost btn--sm" style="flex-shrink: 0;" data-i18n="btn.download_pdf">Open →</a>
-        </div>`;
-      }).join('');
-      if (window.initReveals) window.initReveals(el);
-      if (window.I18N) window.I18N.translateDOM(el);
+          ${ready
+            ? `<a href="${UI.esc(r.url)}" target="_blank" rel="noopener" class="btn btn--secondary btn--sm">${UI.esc(UI.t(r.file_type === 'video' ? 'btn.watch' : 'btn.download_pdf'))}</a>`
+            : `<span class="resource-soon">${UI.esc(UI.t('resources.soon'))}</span>`}
+        </article>`;
     }
 
-    async function load(cat) {
-      document.getElementById('resources-list').innerHTML = '<div class="state-loading"><div class="spinner"></div></div>';
+    function render() {
+      if (!resources) return;
+      const list = category ? resources.filter((r) => r.category === category) : resources;
+      el.innerHTML = list.length
+        ? list.map(item).join('')
+        : UI.empty({ title: UI.t('resources.empty'), text: UI.t('resources.empty_text'), iconName: 'book' });
+    }
+
+    async function load() {
+      el.innerHTML = UI.skeletons(5, 'row');
       try {
-        const { resources } = await API.resources.list(cat);
-        render(resources);
-      } catch(e) {
-        document.getElementById('resources-list').innerHTML = `<div class="state-error">${e.message}</div>`;
+        ({ resources } = await API.resources.list());
+        render();
+      } catch (err) {
+        UI.error(el, err, load);
       }
     }
 
-    window.onLangChange = function() {
-      if (currentResourcesList.length) {
-        render(currentResourcesList);
-      }
-    };
-
-    function applyFilter(cat, pushHistory = true) {
-      const targetCat = cat || '';
-      const btn = document.querySelector(`.filter-btn[data-cat="${targetCat}"]`) || document.querySelector(`.filter-btn[data-cat=""]`);
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('is-active'));
-      const activeCat = btn ? btn.dataset.cat : '';
-      if (btn) btn.classList.add('is-active');
-
-      if (pushHistory) {
-        const url = new URL(window.location.href);
-        if (activeCat) {
-          url.searchParams.set('category', activeCat);
-        } else {
-          url.searchParams.delete('category');
-        }
-        window.history.pushState({}, '', url.toString());
-      }
-
-      load(activeCat);
-    }
-
-    document.getElementById('filter-bar').addEventListener('click', e => {
-      const btn = e.target.closest('.filter-btn');
-      if (!btn) return;
-      applyFilter(btn.dataset.cat, true);
-    });
-
-    window.addEventListener('popstate', () => {
-      const params = new URLSearchParams(window.location.search);
-      applyFilter(params.get('category') || '', false);
-    });
-
-    const urlCat = new URLSearchParams(window.location.search).get('category') || '';
-    applyFilter(urlCat, false);
+    window.onLangChange = render;
+    UI.filterBar({ param: 'category', attr: 'cat', onChange: (value) => { category = value; render(); } });
+    load();
   </script>
 </body>
 </html>

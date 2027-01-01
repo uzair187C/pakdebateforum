@@ -158,3 +158,13 @@ When modifying this repository:
 1. **Preserve Design System**: Always use CSS variables from `tokens.css` (e.g., `var(--color-accent-gold)`, `var(--font-display)`, `var(--sp-4)`). Do not add inline styles or plain hex values unless necessary.
 2. **Founding Quote Style**: Keep `.founding-quote` styled with standard serif font, proper line-height, gold border, and decorative quote mark `“`. Do not apply italic styles to large blockquotes.
 3. **Keep Git Workspace Clean**: Do not remove `.gitignore` rules for build artifacts (`.wrangler/`, `node_modules/`, `.gemini/`, `.tempmediaStorage/`).
+
+---
+
+## Build step
+
+Edit the site in `public/`. `divine-boat-b7b4/scripts/build.mjs` turns it into `divine-boat-b7b4/dist/`, which is what Cloudflare serves: joined and minified CSS and JS, file names that change with their content, and the header, footer and English text already in each page. `npm run dev` and `npm run deploy` run it by themselves. Run `npm install` in `divine-boat-b7b4` first.
+
+- English page text comes from `public/js/i18n.js`. It replaces the text in any element with a matching `data-i18n`.
+- Background images are listed at the end of `public/css/tokens.css`, each with a smaller `-sm` version for phones.
+- An event shows as closed after its registration deadline and as completed after its last day. Sign-ups are accepted only while its status is **Open**.

@@ -3,66 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="PDF 意见与反馈中心 — 欢迎提交课程、赛事、教练辅导及网站体验的宝贵意见。" />
+  <meta name="description" content="Share your feedback on Pak Debate Forum programmes, events, coaching and website." />
   <meta name="keywords" content="feedback, debate feedback, pak debate forum feedback, 意见反馈, 课程评价, 赛事反馈" />
-  <meta name="theme-color" content="#C9A24A" />
+  <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
-  <link rel="canonical" href="https://pakdebateforum.com/feedback.html" />
+  <link rel="canonical" href="https://pakdebateforum.com/feedback" />
   <link rel="manifest" href="/site.webmanifest" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/pdf-logo.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/assets/brand/pdf-logo.png" />
-  <link rel="shortcut icon" href="/assets/brand/pdf-logo.png" />
-  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/feedback.html" />
-  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/feedback.html?lang=zh" />
+  <link rel="alternate" hreflang="en" href="https://pakdebateforum.com/feedback" />
+  <link rel="alternate" hreflang="zh-CN" href="https://pakdebateforum.com/feedback?lang=zh" />
 
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Feedback — Pak Debate Forum" />
   <meta property="og:description" content="Share your suggestions and feedback to help us improve PDF programs and events." />
-  <meta property="og:url" content="https://pakdebateforum.com/feedback.html" />
-  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta property="og:url" content="https://pakdebateforum.com/feedback" />
+  <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:locale:alternate" content="zh_CN" />
 
   <meta name="wechat:title" content="PDF 辩论论坛与学院意见反馈" />
   <meta name="wechat:description" content="欢迎随时向我们提出您的建议。" />
-  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/pdf-logo.png" />
+  <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
   <title data-i18n="title.feedback">Feedback — Pak Debate Forum</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/pdf-logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png" />
+  <!-- Theme and language, set before first paint -->
   <script>
     (function(){
-      var t = localStorage.getItem('pdf_theme') || 'dark';
-      var l = localStorage.getItem('pdf_lang');
+      var d = document.documentElement, t, l;
+      try { t = localStorage.getItem('pdf_theme'); l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pdf_lang'); } catch (e) {}
       if (!l) {
-        try {
-          var langs = navigator.languages || [navigator.language || ''];
-          var hasZh = langs.some(function(lang){ return String(lang || '').toLowerCase().startsWith('zh'); });
-          var tz = typeof Intl !== 'undefined' && Intl.DateTimeFormat ? Intl.DateTimeFormat().resolvedOptions().timeZone || '' : '';
-          var chinaTz = ['Asia/Shanghai', 'Asia/Chongqing', 'Asia/Urumqi', 'Asia/Harbin', 'Asia/Hong_Kong', 'Asia/Macau', 'Asia/Taipei'];
-          if (hasZh || chinaTz.indexOf(tz) !== -1) { l = 'zh'; }
-        } catch(e){}
+        var zone = '';
+        try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+        l = (navigator.languages || [navigator.language || '']).some(function(x){ return /^zh/i.test(x); }) ||
+          /^Asia\/(Shanghai|Chongqing|Urumqi|Harbin|Hong_Kong|Macau|Taipei)$/.test(zone) ? 'zh' : 'en';
       }
-      l = l === 'zh' ? 'zh' : 'en';
-      document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
+      d.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      d.setAttribute('lang', l === 'zh' ? 'zh-CN' : 'en');
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/css/tokens.css" />
   <link rel="stylesheet" href="/css/base.css" />
   <link rel="stylesheet" href="/css/components.css" />
   <link rel="stylesheet" href="/css/page.css" />
   <link rel="stylesheet" href="/css/animations.css" />
+  <script src="/js/api.js" defer></script>
+  <script src="/js/toast.js" defer></script>
+  <script src="/js/i18n.js" defer></script>
+  <script src="/js/ui.js" defer></script>
+  <script src="/js/nav.js" defer></script>
+  <script src="/js/main.js" defer></script>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
-  <header id="app-nav"></header>
-  <div id="app-drawer"></div>
+  <header id="app-nav" class="nav"></header>
+  <div id="app-drawer" class="nav__drawer"></div>
 
   <main id="main-content">
 
@@ -81,7 +82,7 @@
 
         <div id="alert-area"></div>
 
-        <div id="success-view" style="display: none;">
+        <div id="success-view" hidden>
           <div class="alert alert--success" style="padding: var(--sp-8); text-align: center;">
             <div style="font-size: var(--text-heading-lg); margin-bottom: var(--sp-3);">✓</div>
             <h2 style="font-family: var(--font-display); font-size: var(--text-heading-lg); margin-bottom: var(--sp-3); color: var(--color-text-primary);" data-i18n="feedback.success_title">Thank You!</h2>
@@ -91,14 +92,15 @@
         </div>
 
         <form id="feedback-form" novalidate data-reveal>
+          <div class="form-trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="name" data-i18n="contact.name_label">Your Name <span class="req">*</span></label>
-              <input class="form-input" id="name" type="text" placeholder="Full name" data-i18n-placeholder="contact.name_placeholder" required />
+              <input class="form-input" id="name" type="text" autocomplete="name" maxlength="120" placeholder="Full name" data-i18n-placeholder="contact.name_placeholder" required />
             </div>
             <div class="form-group">
               <label class="form-label" for="email" data-i18n="contact.email_label">Email Address <span class="req">*</span></label>
-              <input class="form-input" id="email" type="email" placeholder="you@example.com" data-i18n-placeholder="contact.email_placeholder" required />
+              <input class="form-input" id="email" type="email" autocomplete="email" maxlength="200" placeholder="you@example.com" data-i18n-placeholder="contact.email_placeholder" required />
             </div>
           </div>
           <div class="form-group">
@@ -114,7 +116,7 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="message" data-i18n="contact.message_label">Your Message <span class="req">*</span></label>
-            <textarea class="form-textarea" id="message" placeholder="Share your thoughts, suggestions, or concerns…" data-i18n-placeholder="contact.message_placeholder" style="min-height: 160px;" required></textarea>
+            <textarea class="form-textarea" id="message" maxlength="4000" placeholder="Share your thoughts, suggestions, or concerns…" data-i18n-placeholder="contact.message_placeholder" style="min-height: 160px;" required></textarea>
           </div>
           <button type="submit" class="btn btn--primary btn--lg btn--full" id="submit-btn" data-i18n="btn.submit_feedback">Submit Feedback →</button>
         </form>
@@ -124,44 +126,10 @@
 
   </main>
 
-  <footer id="app-footer"></footer>
+  <footer id="app-footer" class="footer"></footer>
 
-  <script src="/js/api.js"></script>
-  <script src="/js/toast.js"></script>
-  <script src="/js/i18n.js"></script>
-  <script src="/js/nav.js"></script>
-  <script src="/js/main.js"></script>
-  <script>
-    document.getElementById('feedback-form').addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const btn = document.getElementById('submit-btn');
-      const name     = document.getElementById('name').value.trim();
-      const email    = document.getElementById('email').value.trim();
-      const category = document.getElementById('category').value;
-      const message  = document.getElementById('message').value.trim();
-
-      if (!name || !email || !category || !message) {
-        document.getElementById('alert-area').innerHTML = '<div class="alert alert--error">Please fill in all required fields.</div>';
-        if (window.showToast) window.showToast('Please fill in required fields.', 'error');
-        return;
-      }
-
-      btn.disabled = true;
-      btn.textContent = 'Submitting…';
-      document.getElementById('alert-area').innerHTML = '';
-
-      try {
-        await API.feedback.create({ name, email, category, message });
-        document.getElementById('feedback-form').style.display = 'none';
-        document.getElementById('success-view').style.display  = 'block';
-        if (window.showToast) window.showToast('Feedback submitted successfully!', 'success');
-      } catch(err) {
-        document.getElementById('alert-area').innerHTML = `<div class="alert alert--error">${err.message}</div>`;
-        if (window.showToast) window.showToast(err.message || 'Feedback submission failed.', 'error');
-        btn.disabled = false;
-        btn.textContent = 'Submit Feedback →';
-      }
-    });
+  <script type="module">
+    UI.form(document.getElementById('feedback-form'), (values) => API.feedback.create(values));
   </script>
 </body>
 </html>
