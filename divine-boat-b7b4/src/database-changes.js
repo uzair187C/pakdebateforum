@@ -107,8 +107,12 @@ export async function applyChanges(db) {
 
 let ready = null;
 
-/** Runs the changes once per running copy of the site. The site keeps working if they fail. */
-export function databaseReady(db) {
+/**
+ * Runs the changes once per running copy of the site. The site keeps working if they fail.
+ * Previews of unmerged work (*.workers.dev) share the live database, so they never change it.
+ */
+export function databaseReady(db, hostname) {
+  if (hostname.endsWith('.workers.dev')) return Promise.resolve();
   ready ??= applyChanges(db).catch((e) => {
     console.error('Database change failed:', e);
     ready = null;

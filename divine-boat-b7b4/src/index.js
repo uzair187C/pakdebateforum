@@ -239,7 +239,7 @@ async function findEvent(env, id) {
 async function eventPage(env, url) {
   const name = url.pathname.match(/^\/([a-z0-9-]+)\/?$/i)?.[1].toLowerCase();
   if (!name || /^\d+$/.test(name)) return null;
-  await databaseReady(env.DB);
+  await databaseReady(env.DB, url.hostname);
   const event = await findEvent(env, name);
   if (!event) return null;
   if (url.pathname !== `/${event.slug}`) return Response.redirect(`${url.origin}/${event.slug}${url.search}`, 301);
@@ -627,7 +627,7 @@ export default {
     }
 
     try {
-      if (/^\/api\/(admin\/)?(events|search|registrations)/.test(path)) await databaseReady(env.DB);
+      if (/^\/api\/(admin\/)?(events|search|registrations)/.test(path)) await databaseReady(env.DB, url.hostname);
 
       // ── Admin Login ──────────────────────────────────────
       if (path === '/api/admin/login' && method === 'POST') {
