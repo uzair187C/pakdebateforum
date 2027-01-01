@@ -1,7 +1,7 @@
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, it, expect } from 'vitest';
 import worker, { effectiveStatus } from '../src';
-import { applyChanges, databaseReady } from '../src/database-changes.js';
+import { applyChanges } from '../src/database-changes.js';
 import schema from '../schema.sql?raw';
 
 const KEY = 'key-used-only-in-tests';
@@ -171,11 +171,6 @@ describe('with data', () => {
 		await DB.prepare("DELETE FROM events WHERE slug='rdo'").run();
 		await applyChanges(DB);
 		expect(await slugs()).toEqual(['kept']);
-	});
-
-	it('never changes the database from a preview', async () => {
-		const untouchable = { prepare() { throw new Error('used'); } };
-		await expect(databaseReady(untouchable, 'abc-worker.example.workers.dev')).resolves.toBeUndefined();
 	});
 
 	it('refuses bad form input and quietly drops bots', async () => {
