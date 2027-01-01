@@ -60,6 +60,11 @@
     const id = query.get('id') || query.get('slug') || (/^event(\.html)?$/.test(path) ? '' : path);
     let event = null;
 
+    // "Register Now" on other pages links to #register. Take it off the address at once, so what people copy is /event-name
+    const wantsForm = location.hash === '#register';
+    if (wantsForm) history.replaceState(history.state, '', location.pathname + location.search);
+    const showForm = (behavior) => document.getElementById('register')?.scrollIntoView({ behavior });
+
     function render() {
       if (!event) return;
       document.title = `${I18N.db(event.slug, 'title', event.title)} — Pak Debate Forum`;
@@ -73,7 +78,16 @@
           ${event.type === 'tournament' && event.status === 'open' && !event.registration_url ? teamForm() : ''}
         </div>`;
       const form = document.getElementById('team-form');
-      if (form) wireTeamForm(form);
+      if (form) {
+        wireTeamForm(form);
+        const button = root.querySelector('.event-hero .btn--primary');
+        button.href = UI.eventUrl(event);
+        button.addEventListener('click', (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return; // opening in a new tab
+          e.preventDefault();
+          showForm(matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth');
+        });
+      }
     }
 
     function teamForm() {
@@ -133,7 +147,6 @@
     function tidyAddress() {
       const url = new URL(UI.eventUrl(event), location.origin);
       for (const [key, value] of query) if (key !== 'id' && key !== 'slug') url.searchParams.set(key, value);
-      url.hash = location.hash;
       history.replaceState(history.state, '', url);
     }
 
@@ -146,8 +159,7 @@
         ({ event } = await API.events.get(id));
         tidyAddress();
         render();
-        // The form is drawn after the page loads, so the browser can't jump to it by itself
-        if (location.hash === '#register') document.getElementById('register')?.scrollIntoView();
+        if (wantsForm) showForm('instant');
       } catch (err) {
         UI.error(root, err, load);
       }
