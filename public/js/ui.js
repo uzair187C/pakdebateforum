@@ -56,7 +56,8 @@ const UI = (() => {
   const price = (amount) => (amount ? `PKR ${Number(amount).toLocaleString('en-US')}` : t('program.contact_price'));
 
   const eventFee = (e) => I18N.db(e.slug, 'fee_note', e.fee_note) || fee(e.fee);
-  const eventUrl = (e) => `/event?id=${encodeURIComponent(e.slug || e.id)}`;
+  /** Every event has a short address of its own, such as /ramadan-debate-open. */
+  const eventUrl = (e) => (/^[a-z0-9-]+$/.test(e.slug || '') ? `/${e.slug}` : `/event?id=${encodeURIComponent(e.slug || e.id)}`);
 
   /** The button that signs people up: the event's own form if it has one, otherwise ours. */
   function registerButton(e, size = '') {
@@ -67,18 +68,15 @@ const UI = (() => {
     return `<a href="${esc(href)}" class="btn btn--primary ${size}"${outside ? ' target="_blank" rel="noopener"' : ''}>${esc(t('btn.register_now'))}${outside ? `<span class="sr-only"> ${esc(t('event.new_tab'))}</span>` : ''}</a>`;
   }
 
-  const poster = (e, lazy = false) => (e.image_url
-    ? `<img class="event-poster" src="${esc(e.image_url)}" alt="${esc(I18N.db(e.slug, 'title', e.title))}" width="900" height="1125"${lazy ? ' loading="lazy"' : ''} decoding="async" />`
-    : '');
-
   /**
    * Turn the plain text an admin writes into headed sections:
-   * "## Heading", "### Smaller heading", "Label: value", "- point", or a sentence.
+   * "## Heading" (folds away), "### Smaller heading", "Label: value", "- point", or a sentence.
    */
   function details(text) {
     let html = '';
     let list = '';
     let box = false;
+    let fold = false;
     const endList = () => { if (list) html += list === 'rows' ? '</dl>' : '</ul>'; list = ''; };
     const startList = (kind) => {
       if (list === kind) return;
@@ -87,6 +85,7 @@ const UI = (() => {
       list = kind;
     };
     const endBox = () => { endList(); if (box) html += '</div>'; box = false; };
+    const endFold = () => { endBox(); if (fold) html += '</div></details>'; fold = false; };
 
     for (const line of String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)) {
       const pair = line.match(/^([^:]{1,60}): (.+)$/);
@@ -95,8 +94,9 @@ const UI = (() => {
         html += `<div class="detail-box"><h3 class="detail-box__title">${esc(line.slice(4))}</h3>`;
         box = true;
       } else if (line.startsWith('## ')) {
-        endBox();
-        html += `<h2 class="detail-heading">${esc(line.slice(3))}</h2>`;
+        endFold();
+        html += `<details class="fold"><summary><h2>${esc(line.slice(3))}</h2></summary><div class="fold__body">`;
+        fold = true;
       } else if (line.startsWith('- ')) {
         startList('points');
         html += `<li>${esc(line.slice(2))}</li>`;
@@ -108,7 +108,7 @@ const UI = (() => {
         html += `<p class="detail-text">${esc(line)}</p>`;
       }
     }
-    endBox();
+    endFold();
     return html;
   }
 
@@ -177,27 +177,26 @@ const UI = (() => {
 
   const isFeatured = (e) => !!e.featured && e.status !== 'completed' && e.status !== 'cancelled';
 
-  /** The large card for a main event. */
-  function featuredEvent(e, heading = 'h3') {
+  /** An event's picture, name, date and one Register button, set straight on the page. */
+  function eventHero(e, { heading = 'h2', link = true } = {}) {
+    const title = esc(I18N.db(e.slug, 'title', e.title));
+    const closed = { upcoming: 'event.not_open', completed: 'event.ended', cancelled: 'status.cancelled' }[e.status] || 'event.closed';
+    const where = [...new Set([e.city, e.venue].filter(Boolean))].join(', ');
     return `
-      <article class="featured-event${e.image_url ? '' : ' featured-event--plain'}">
-        ${e.image_url ? `<a href="${eventUrl(e)}" class="featured-event__media" tabindex="-1" aria-hidden="true">${poster(e, true)}</a>` : ''}
-        <div class="featured-event__body">
-          <${heading} class="featured-event__title">${esc(I18N.db(e.slug, 'title', e.title))}</${heading}>
-          <p class="featured-event__text">${esc(I18N.db(e.slug, 'description', e.description))}</p>
-          <dl class="featured-event__facts">
-            <div><dt>${esc(t('event.date'))}</dt><dd>${esc(dateRange(e.date_start, e.date_end))}</dd></div>
-            ${e.venue ? `<div><dt>${esc(t('event.venue'))}</dt><dd>${esc(e.venue)}</dd></div>` : ''}
-            <div><dt>${esc(t('event.fee'))}</dt><dd>${esc(eventFee(e))}</dd></div>
-            ${e.registration_deadline ? `<div><dt>${esc(t('event.deadline'))}</dt><dd>${esc(date(e.registration_deadline))}</dd></div>` : ''}
-          </dl>
-          ${e.status === 'open' ? '' : `<p class="featured-event__closed">${esc(t(e.status === 'upcoming' ? 'event.not_open' : 'event.closed'))}</p>`}
-          <div class="featured-event__actions">
-            ${e.status === 'open' ? registerButton(e) : ''}
-            <a href="${eventUrl(e)}" class="btn btn--secondary">${esc(t('btn.view_details'))}</a>
-          </div>
+      <div class="event-hero">
+        ${e.image_url ? `<img class="event-hero__art" src="${esc(e.image_url)}" alt="" decoding="async" />` : ''}
+        <${heading} class="event-hero__title">${link ? `<a href="${eventUrl(e)}">${title}</a>` : title}</${heading}>
+        <p class="event-hero__date">${esc(dateRange(e.date_start, e.date_end))}</p>
+        ${where ? `<p class="event-hero__where">${esc(where)}</p>` : ''}
+        <div class="event-hero__actions">
+          ${e.status === 'open' ? registerButton(e, 'btn--lg') : `<p class="event-hero__closed">${esc(t(closed))}</p>`}
+          ${link ? `<a href="${eventUrl(e)}" class="btn btn--secondary btn--lg">${esc(t('btn.view_details'))}</a>` : ''}
         </div>
-      </article>`;
+        <dl class="event-hero__facts">
+          <div><dt>${esc(t('event.fee'))}</dt><dd>${esc(eventFee(e))}</dd></div>
+          ${e.registration_deadline ? `<div><dt>${esc(t('event.deadline'))}</dt><dd>${esc(date(e.registration_deadline))}</dd></div>` : ''}
+        </dl>
+      </div>`;
   }
 
   /* ── Loading, empty and error states ───────────────────── */
@@ -351,7 +350,7 @@ const UI = (() => {
 
   return {
     esc, t, isZh, truncate, date, dateRange, dayAndMonth, fee, price, icon, badge, statusBadge, levelBadge,
-    eventFee, eventUrl, registerButton, poster, details, isFeatured, featuredEvent,
+    eventFee, eventUrl, registerButton, details, isFeatured, eventHero,
     programCard, eventCard, skeletons, empty, noEvents, error, filterBar, form,
   };
 })();

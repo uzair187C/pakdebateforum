@@ -5,7 +5,9 @@
 	"compatibility_date": "2025-12-05",
 	"compatibility_flags": [
 		"nodejs_compat",
-		"global_fetch_strictly_public"
+		"global_fetch_strictly_public",
+		// Lets src/index.js answer short event addresses such as /ramadan-debate-open
+		"assets_navigation_has_no_effect"
 	],
 	"workers_dev": true,
 	"routes": [

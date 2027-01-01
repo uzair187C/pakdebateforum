@@ -172,7 +172,7 @@
   <main id="main-content">
 
     <!-- ─── HERO ──────────────────────────────────────────── -->
-    <section class="hero" id="hero">
+    <section class="hero hero--short" id="hero">
       <div class="hero__content hero-entrance">
         <p class="hero__eyebrow" data-i18n="home.hero_eyebrow">Premier International Debating Academy — Pak Debate Forum</p>
 
@@ -186,12 +186,15 @@
 
         <div class="hero__actions">
           <a href="/academy" class="btn btn--primary btn--lg" data-i18n="btn.explore_academy">Explore Academy</a>
-          <a href="/events" class="btn btn--secondary btn--lg" data-i18n="btn.view_all_events">View Events</a>
+          <a href="/events" class="btn btn--secondary btn--lg" id="hero-event" data-i18n="btn.view_all_events">View Events</a>
         </div>
 
       </div>
 
     </section>
+
+    <!-- ─── MAIN EVENT, filled in below ──────────────────── -->
+    <section class="section home-event" id="homepage-featured" hidden></section>
 
     <!-- ─── WHY PDF EXISTS ───────────────────────────────────── -->
     <section class="section" id="mission">
@@ -387,7 +390,6 @@
           </p>
         </div>
 
-        <div id="homepage-featured"></div>
         <div class="card-grid" id="homepage-events" data-reveal-stagger>
           <div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div>
         </div>
@@ -465,7 +467,16 @@
       if (!events) return;
       const featured = events.filter(UI.isFeatured);
       const others = events.filter((e) => !featured.includes(e)).slice(0, 4);
-      document.getElementById('homepage-featured').innerHTML = featured.map((e) => UI.featuredEvent(e)).join('');
+      const main = document.getElementById('homepage-featured');
+      main.innerHTML = featured.length ? `<div class="container">${featured.map((e) => UI.eventHero(e)).join('')}</div>` : '';
+      main.hidden = !featured.length;
+      if (featured.length) {
+        // The second button at the top leads to the main event while there is one
+        const button = document.getElementById('hero-event');
+        button.href = UI.eventUrl(featured[0]);
+        button.textContent = I18N.db(featured[0].slug, 'title', featured[0].title);
+        button.removeAttribute('data-i18n');
+      }
       el.innerHTML = events.length ? others.map((e) => UI.eventCard(e)).join('') : UI.noEvents();
       el.hidden = events.length > 0 && !others.length;
     }

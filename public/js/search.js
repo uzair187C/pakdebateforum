@@ -203,7 +203,7 @@
           <p class="card__description">${escapeHtml(desc)}</p>
           </div>
           <div class="card__footer">
-            <a href="/event?id=${encodeURIComponent(item.slug || item.id)}" class="btn btn--secondary btn--sm card__link" data-i18n="btn.view_details">${btnText}</a>
+            <a href="${UI.eventUrl(item)}" class="btn btn--secondary btn--sm card__link" data-i18n="btn.view_details">${btnText}</a>
           </div>
         </div>
       `;

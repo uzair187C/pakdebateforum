@@ -217,13 +217,57 @@ async function listEvents(env, url) {
   return publicJson({ events: [...events.filter((e) => e.status !== 'completed'), ...past] });
 }
 
-async function getEvent(env, id) {
-  const row = await env.DB.prepare(`
+/** Finds an event by id or web address. Addresses with a year on the end still work after it is dropped. */
+async function findEvent(env, id) {
+  const find = (key) => env.DB.prepare(`
     SELECT e.*, p.title AS program_title
     FROM events e
     LEFT JOIN programs p ON e.program_id = p.id
     WHERE e.id = ? OR e.slug = ?
-  `).bind(id, id).first();
+  `).bind(key, key).first();
+  const short = id.replace(/-20\d\d$/, '');
+  return (await find(id)) || (short !== id ? await find(short) : null);
+}
+
+/**
+ * The page at an event's short address, such as /ramadan-debate-open, with the
+ * event's own name and picture in it for search engines and shared links.
+ * Returns null when no event has that address.
+ */
+async function eventPage(env, url) {
+  const name = url.pathname.match(/^\/([a-z0-9-]+)\/?$/)?.[1];
+  if (!name || /^\d+$/.test(name)) return null;
+  await databaseReady(env.DB);
+  const event = await findEvent(env, name);
+  if (!event) return null;
+  if (url.pathname !== `/${event.slug}`) return Response.redirect(`${url.origin}/${event.slug}${url.search}`, 301);
+
+  const page = await env.ASSETS.fetch(new Request(`${url.origin}/event`));
+  const meta = (attr, key, value) => {
+    const safe = String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return `<meta ${attr}="${key}" content="${safe}" />`;
+  };
+  const address = `https://pakdebateforum.com/${event.slug}`;
+  const title = `${event.title} — Pak Debate Forum`;
+  // The share picture needs a background, so the full poster is used where there is one
+  const picture = event.slug === 'ramadan-debate-open' ? '/assets/events/ramadan-debate-open-2027.webp' : event.image_url;
+  const tags = [
+    `<link rel="canonical" href="${address}" />`,
+    meta('property', 'og:type', 'website'), meta('property', 'og:url', address), meta('property', 'og:title', title),
+    ...(event.description ? [meta('name', 'description', event.description), meta('property', 'og:description', event.description)] : []),
+    ...(picture ? [meta('property', 'og:image', new URL(picture, address).href), meta('name', 'twitter:card', 'summary_large_image')] : []),
+  ].join('');
+  const response = new HTMLRewriter()
+    .on('title', { element: (el) => { el.setInnerContent(title); } })
+    .on('head', { element: (el) => { el.append(tags, { html: true }); } })
+    .transform(page);
+  const headers = new Headers(response.headers);
+  headers.delete('ETag');
+  return new Response(response.body, { status: response.status, headers });
+}
+
+async function getEvent(env, id) {
+  const row = await findEvent(env, id);
   if (!row) return err('Event not found', 404);
   const rc = await env.DB.prepare(
     'SELECT COUNT(*) AS cnt FROM registrations WHERE type = ? AND reference_id = ?'
@@ -571,7 +615,14 @@ export default {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
-    if (!path.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!path.startsWith('/api/')) {
+      // Real pages and files never get here, only addresses that match none of them
+      if (method === 'GET' || method === 'HEAD') {
+        const page = await eventPage(env, url).catch((e) => console.error('Event page error:', e));
+        if (page) return page;
+      }
+      return env.ASSETS.fetch(request);
+    }
 
     try {
       if (/^\/api\/(admin\/)?(events|search|registrations)/.test(path)) await databaseReady(env.DB);
