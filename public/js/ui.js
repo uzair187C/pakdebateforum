@@ -56,7 +56,7 @@ const UI = (() => {
   const price = (amount) => (amount ? `PKR ${Number(amount).toLocaleString('en-US')}` : t('program.contact_price'));
 
   const eventFee = (e) => I18N.db(e.slug, 'fee_note', e.fee_note) || fee(e.fee);
-  /** Every event has a short address of its own, such as /ramadan-debate-open. */
+  /** Every event has a short address of its own, such as /rdo. */
   const eventUrl = (e) => (/^[a-z0-9-]+$/.test(e.slug || '') ? `/${e.slug}` : `/event?id=${encodeURIComponent(e.slug || e.id)}`);
 
   /** The button that signs people up: the event's own form if it has one, otherwise ours. */

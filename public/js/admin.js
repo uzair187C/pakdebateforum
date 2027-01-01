@@ -364,7 +364,7 @@ const coachOpts = () => `<option value="">— No coach —</option>` +
 const FORMS = {
   event: (d) => `
     <div class="drow">
-      <div class="fg"><label>Web address *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. ramadan-debate-open"/></div>
+      <div class="fg"><label>Web address *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. rdo"/></div>
       <div class="fg"><label>Title *</label><input id="d-title" value="${escapeHtml(d?.title||'')}" placeholder="Event title"/></div>
     </div>
     <div class="drow">

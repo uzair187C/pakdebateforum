@@ -82,7 +82,7 @@ const CHANGES = [
     async statements(db) {
       return [
         db.prepare("UPDATE events SET image_url = '/assets/events/ramadan-debate-open-art.webp' WHERE slug = 'ramadan-debate-open-2027' AND image_url = '/assets/events/ramadan-debate-open-2027.webp'"),
-        db.prepare("UPDATE OR IGNORE events SET slug = 'ramadan-debate-open' WHERE slug = 'ramadan-debate-open-2027'"),
+        db.prepare("UPDATE OR IGNORE events SET slug = 'rdo' WHERE slug = 'ramadan-debate-open-2027'"),
       ];
     },
   },

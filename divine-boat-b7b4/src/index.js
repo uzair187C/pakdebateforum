@@ -217,7 +217,10 @@ async function listEvents(env, url) {
   return publicJson({ events: [...events.filter((e) => e.status !== 'completed'), ...past] });
 }
 
-/** Finds an event by id or web address. Addresses with a year on the end still work after it is dropped. */
+/* Addresses an event used to have, so links already shared keep working */
+const OLD_ADDRESSES = { 'ramadan-debate-open-2027': 'rdo', 'ramadan-debate-open': 'rdo' };
+
+/** Finds an event by id or web address. */
 async function findEvent(env, id) {
   const find = (key) => env.DB.prepare(`
     SELECT e.*, p.title AS program_title
@@ -225,17 +228,16 @@ async function findEvent(env, id) {
     LEFT JOIN programs p ON e.program_id = p.id
     WHERE e.id = ? OR e.slug = ?
   `).bind(key, key).first();
-  const short = id.replace(/-20\d\d$/, '');
-  return (await find(id)) || (short !== id ? await find(short) : null);
+  return (await find(id)) || (OLD_ADDRESSES[id] ? await find(OLD_ADDRESSES[id]) : null);
 }
 
 /**
- * The page at an event's short address, such as /ramadan-debate-open, with the
+ * The page at an event's short address, such as /rdo, with the
  * event's own name and picture in it for search engines and shared links.
  * Returns null when no event has that address.
  */
 async function eventPage(env, url) {
-  const name = url.pathname.match(/^\/([a-z0-9-]+)\/?$/)?.[1];
+  const name = url.pathname.match(/^\/([a-z0-9-]+)\/?$/i)?.[1].toLowerCase();
   if (!name || /^\d+$/.test(name)) return null;
   await databaseReady(env.DB);
   const event = await findEvent(env, name);
@@ -250,7 +252,7 @@ async function eventPage(env, url) {
   const address = `https://pakdebateforum.com/${event.slug}`;
   const title = `${event.title} — Pak Debate Forum`;
   // The share picture needs a background, so the full poster is used where there is one
-  const picture = event.slug === 'ramadan-debate-open' ? '/assets/events/ramadan-debate-open-2027.webp' : event.image_url;
+  const picture = event.slug === 'rdo' ? '/assets/events/ramadan-debate-open-2027.webp' : event.image_url;
   const tags = [
     `<link rel="canonical" href="${address}" />`,
     meta('property', 'og:type', 'website'), meta('property', 'og:url', address), meta('property', 'og:title', title),
