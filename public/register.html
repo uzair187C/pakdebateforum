@@ -194,7 +194,7 @@
       try {
         // Only events that are open right now can be registered for.
         const [{ programs }, { events }] = await Promise.all([API.programs.list(), API.events.list('open')]);
-        options = { programs, events };
+        options = { programs, events: events.filter((e) => !e.registration_url) }; // the others have their own form
         renderOptions();
       } catch {
         select.innerHTML = `<option value="">${UI.esc(UI.t('register.choose_failed'))}</option>`;

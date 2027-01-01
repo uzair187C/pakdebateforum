@@ -387,8 +387,19 @@ const FORMS = {
       <div class="fg"><label>Reg Deadline</label><input id="d-deadline" type="date" value="${escapeHtml(d?.registration_deadline||'')}"/></div>
       <div class="fg"><label>Max Participants</label><input id="d-max" type="number" value="${d?.max_participants||''}" placeholder="0 = unlimited"/></div>
     </div>
-    <div class="fg"><label>Fee (PKR)</label><input id="d-fee" type="number" value="${d?.fee||0}"/></div>
-    <div class="fg"><label>Description</label><textarea id="d-desc">${escapeHtml(d?.description||'')}</textarea></div>`,
+    <div class="drow">
+      <div class="fg"><label>Fee (PKR)</label><input id="d-fee" type="number" value="${d?.fee||0}"/></div>
+      <div class="fg"><label>Fee text (shown instead)</label><input id="d-fee-note" value="${escapeHtml(d?.fee_note||'')}" placeholder="e.g. PKR 2,500 per team"/></div>
+    </div>
+    <div class="fg"><label>Registration link (empty = form on this site)</label><input id="d-reg-url" type="url" value="${escapeHtml(d?.registration_url||'')}" placeholder="https://forms.gle/…"/></div>
+    <div class="drow">
+      <div class="fg"><label>Poster image link</label><input id="d-image" value="${escapeHtml(d?.image_url||'')}" placeholder="https://…"/></div>
+      <div class="fg"><label>Featured (shown large)</label><select id="d-featured">
+        <option value="0">No</option><option value="1" ${d?.featured?'selected':''}>Yes</option>
+      </select></div>
+    </div>
+    <div class="fg"><label>Description</label><textarea id="d-desc">${escapeHtml(d?.description||'')}</textarea></div>
+    <div class="fg"><label>Full details: “## Heading”, “### Day 1”, “Label: value”, “- point”</label><textarea id="d-details" rows="12">${escapeHtml(d?.details||'')}</textarea></div>`,
 
   program: (d) => `
     <div class="drow">
@@ -486,6 +497,8 @@ async function saveDrawer() {
         registration_deadline: g('d-deadline')||null,
         max_participants: parseInt(g('d-max'))||null,
         fee: parseInt(g('d-fee'))||0, description: g('d-desc')||null,
+        fee_note: g('d-fee-note')||null, registration_url: g('d-reg-url')||null,
+        image_url: g('d-image')||null, details: g('d-details')||null, featured: Number(g('d-featured')),
       };
       _drawerId ? await API.admin.events.update(_drawerId, d) : await API.admin.events.create(d);
       loadEvents();

@@ -69,20 +69,23 @@
 
       root.innerHTML = `
         <a href="/events" class="back-link">${UI.esc(UI.t('event.back_all'))}</a>
-        <div class="detail-layout">
-          <div>
+        <div class="detail-layout detail-layout--event">
+          <div class="detail-head">
             <div class="badge-row">
               ${UI.badge(UI.t(`type.${event.type}`), 'accent')}${UI.statusBadge(event.status)}
             </div>
             <h1 class="detail-title">${UI.esc(title)}</h1>
             <p class="detail-text">${UI.esc(I18N.db(event.slug, 'description', event.description) || UI.t('event.no_desc'))}</p>
+            ${open && event.image_url ? `<p class="detail-head__register">${UI.registerButton(event)}</p>` : ''}
             ${event.program_title ? `
               <a href="/program?id=${encodeURIComponent(event.program_id)}" class="sidebar-card related-card">
                 <span class="info-label">${UI.esc(UI.t('event.related_program'))}</span>
                 <span>${UI.esc(event.program_title)}</span>
               </a>` : ''}
           </div>
-          <aside class="sidebar-card detail-aside">
+          <div class="${event.image_url ? 'detail-side' : 'detail-side detail-aside'}">
+          ${UI.poster(event)}
+          <aside class="sidebar-card">
             <h2 class="detail-aside__title">${UI.esc(UI.t('event.details'))}</h2>
             <ul class="info-list">
               ${row('event.date', UI.dateRange(event.date_start, event.date_end))}
@@ -90,15 +93,17 @@
               ${row('event.city', event.city)}
               ${row('event.deadline', event.registration_deadline && UI.date(event.registration_deadline))}
               ${row('event.capacity', event.max_participants && String(event.max_participants))}
-              ${row('event.fee', UI.fee(event.fee))}
+              ${row('event.fee', UI.eventFee(event))}
             </ul>
             <div class="detail-actions">
               ${open
-                ? `<a href="/register?type=event&id=${encodeURIComponent(event.id)}&name=${encodeURIComponent(title)}" class="btn btn--primary">${UI.esc(UI.t('btn.register_now'))}</a>`
+                ? UI.registerButton(event)
                 : `<p class="detail-closed">${UI.esc(closedLabel)}</p>`}
               <a href="/contact" class="btn btn--secondary">${UI.esc(UI.t('btn.contact_us'))}</a>
             </div>
           </aside>
+          </div>
+          ${event.details ? `<div class="detail-body">${UI.details(event.details)}</div>` : ''}
         </div>`;
     }
 

@@ -387,6 +387,7 @@
           </p>
         </div>
 
+        <div id="homepage-featured"></div>
         <div class="card-grid" id="homepage-events" data-reveal-stagger>
           <div class="skeleton skeleton--card" aria-hidden="true"></div><div class="skeleton skeleton--card" aria-hidden="true"></div>
         </div>
@@ -462,7 +463,11 @@
 
     function render() {
       if (!events) return;
-      el.innerHTML = events.length ? events.slice(0, 4).map((e) => UI.eventCard(e)).join('') : UI.noEvents();
+      const featured = events.filter(UI.isFeatured);
+      const others = events.filter((e) => !featured.includes(e)).slice(0, 4);
+      document.getElementById('homepage-featured').innerHTML = featured.map((e) => UI.featuredEvent(e)).join('');
+      el.innerHTML = events.length ? others.map((e) => UI.eventCard(e)).join('') : UI.noEvents();
+      el.hidden = events.length > 0 && !others.length;
     }
 
     async function load() {

@@ -252,6 +252,7 @@ async function createRegistration(env, req) {
     : await env.DB.prepare('SELECT id FROM programs WHERE id = ? AND active = 1').bind(b.reference_id).first();
   if (!ref) return err(`${b.type} not found`, 404);
   if (b.type === 'event' && effectiveStatus(ref) !== 'open') return err('Registration for this event is not open', 409);
+  if (b.type === 'event' && ref.registration_url) return err('This event has its own registration form. Please use the link on the event page.', 409);
 
   const dup = await env.DB.prepare(
     'SELECT id FROM registrations WHERE type=? AND reference_id=? AND lower(email)=?'
@@ -359,13 +360,15 @@ async function adminCreateEvent(env, req) {
   for (const f of ['slug', 'title', 'type', 'date_start']) if (!b[f]) return err(`Missing: ${f}`);
   const r = await env.DB.prepare(`
     INSERT INTO events (slug,title,type,description,venue,city,date_start,date_end,
-      registration_deadline,max_participants,fee,status,program_id)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+      registration_deadline,max_participants,fee,status,program_id,
+      fee_note,registration_url,image_url,details,featured)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `).bind(
     b.slug, b.title, b.type, b.description || null,
     b.venue || null, b.city || null, b.date_start, b.date_end || null,
     b.registration_deadline || null, b.max_participants || null,
-    b.fee ?? 0, b.status || 'upcoming', b.program_id || null
+    b.fee ?? 0, b.status || 'upcoming', b.program_id || null,
+    b.fee_note || null, b.registration_url || null, b.image_url || null, b.details || null, b.featured ? 1 : 0
   ).run();
   return json({ success: true, id: r.meta.last_row_id }, 201);
 }
@@ -374,8 +377,9 @@ async function adminUpdateEvent(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
   return updateRow(env, 'events', id, b,
-    ['title', 'type', 'description', 'venue', 'city', 'date_start', 'date_end', 'registration_deadline', 'max_participants', 'fee', 'status'],
-    ['title', 'type', 'date_start', 'status']);
+    ['title', 'type', 'description', 'venue', 'city', 'date_start', 'date_end', 'registration_deadline', 'max_participants', 'fee', 'status',
+      'fee_note', 'registration_url', 'image_url', 'details', 'featured'],
+    ['title', 'type', 'date_start', 'status', 'featured']);
 }
 
 async function adminDeleteEvent(env, id) {
