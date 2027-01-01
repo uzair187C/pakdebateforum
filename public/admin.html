@@ -208,7 +208,7 @@
         <h2>Registrations</h2>
         <div class="actions">
           <button class="btn btn--ghost btn--sm" onclick="loadRegistrations()">↻ Refresh</button>
-          <button class="btn btn--ghost btn--sm" onclick="exportCSV('regs-body', ['ID','Type','For','Name','Email','Institution','Level','Status','Date'], 'registrations')">⬇ CSV</button>
+          <button class="btn btn--ghost btn--sm" onclick="exportCSV('regs-body', ['ID','Type','For','Name','Email','Contact','Institution','Teams','Judges','Level','Notes','Status','Date'], 'registrations')">⬇ CSV</button>
         </div>
       </div>
       <div class="toolbar">
@@ -221,8 +221,8 @@
         </select>
       </div>
       <div class="tbl-wrap">
-        <table class="dtable"><thead><tr><th>ID</th><th>Type</th><th>For</th><th>Name</th><th>Email</th><th>Institution</th><th>Level</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
-        <tbody id="regs-body"><tr><td colspan="10" class="loading">Loading…</td></tr></tbody></table>
+        <table class="dtable"><thead><tr><th>ID</th><th>Type</th><th>For</th><th>Name</th><th>Email</th><th>Contact</th><th>Institution</th><th>Teams</th><th>Judges</th><th>Level</th><th>Notes</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+        <tbody id="regs-body"><tr><td colspan="14" class="loading">Loading…</td></tr></tbody></table>
       </div>
     </div>
 

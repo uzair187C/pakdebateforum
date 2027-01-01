@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS registrations (
   institution      TEXT,
   age              INTEGER,
   experience_level TEXT,                   -- beginner | intermediate | advanced
+  team_slots       INTEGER,                -- tournaments only
+  judge_slots      INTEGER,                -- tournaments only
   notes            TEXT,
   status           TEXT    NOT NULL DEFAULT 'pending', -- pending | confirmed | rejected
   created_at       TEXT    DEFAULT (datetime('now'))

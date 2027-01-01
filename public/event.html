@@ -70,13 +70,70 @@
           <p class="event-body__intro">${UI.esc(I18N.db(event.slug, 'description', event.description) || UI.t('event.no_desc'))}</p>
           ${event.program_title ? `<p><a href="/program?id=${encodeURIComponent(event.program_id)}">${UI.esc(UI.t('event.related_program'))}: ${UI.esc(event.program_title)}</a></p>` : ''}
           ${UI.details(event.details)}
+          ${event.type === 'tournament' && event.status === 'open' && !event.registration_url ? teamForm() : ''}
         </div>`;
+      const form = document.getElementById('team-form');
+      if (form) wireTeamForm(form);
+    }
+
+    function teamForm() {
+      const t = (key) => UI.esc(UI.t(key));
+      const field = (name, label, attrs, hint = '') => `
+        <div class="form-group">
+          <label class="form-label" for="${name}">${t(label)}${attrs.includes('required') ? ' <span class="req">*</span>' : ''}</label>
+          <input class="form-input" id="${name}" name="${name}" ${attrs} />
+          ${hint ? `<p class="team-form__hint">${t(hint)}</p>` : ''}
+        </div>`;
+      return `
+        <section class="team-form" id="register">
+          <h2 class="team-form__title">${t('team.title')}</h2>
+          <div id="success-view" role="status" hidden></div>
+          <form id="team-form" novalidate>
+            <div class="form-trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+            ${field('full_name', 'team.name', 'type="text" autocomplete="name" maxlength="120" required')}
+            ${field('email', 'team.email', 'type="email" autocomplete="email" maxlength="200" required')}
+            ${field('institution', 'team.institution', 'type="text" autocomplete="organization" maxlength="200" required', 'team.institution_hint')}
+            ${field('phone', 'team.contact', 'type="text" maxlength="100" required', 'team.contact_hint')}
+            <div class="form-row">
+              ${field('team_slots', 'team.teams', 'type="number" inputmode="numeric" min="1" max="100" step="1" required')}
+              ${field('judge_slots', 'team.judges', 'type="number" inputmode="numeric" min="0" max="100" step="1" required', 'team.judges_hint')}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="notes">${t('team.notes')}</label>
+              <textarea class="form-textarea" id="notes" name="notes" maxlength="2000"></textarea>
+            </div>
+            <div id="alert-area"></div>
+            <button type="submit" class="btn btn--primary btn--lg">${t('team.submit')}</button>
+          </form>
+        </section>`;
+    }
+
+    function wireTeamForm(form) {
+      // N–1: one judge fewer than teams, filled in until the visitor types their own number
+      const { team_slots: teams, judge_slots: judges } = form.elements;
+      let typed = false;
+      judges.addEventListener('input', (e) => { if (e.isTrusted) typed = true; });
+      teams.addEventListener('input', () => {
+        if (typed) return;
+        judges.value = teams.value >= 1 ? teams.value - 1 : '';
+        judges.dispatchEvent(new Event('input', { bubbles: true })); // clears its error message
+      });
+
+      UI.form(form, (v) => API.registrations.create({
+        type: 'event', reference_id: event.id, full_name: v.full_name, email: v.email, phone: v.phone,
+        institution: v.institution, team_slots: Number(v.team_slots), judge_slots: Number(v.judge_slots),
+        notes: v.notes || null, website: v.website,
+      }), (result, v) => {
+        document.getElementById('success-view').innerHTML = `
+          <div class="alert alert--success">${UI.esc(UI.t('register.received').replace('{id}', result.id).replace('{email}', v.email))}</div>`;
+      });
     }
 
     /** Show the short address, whichever link the visitor came in on. */
     function tidyAddress() {
       const url = new URL(UI.eventUrl(event), location.origin);
       for (const [key, value] of query) if (key !== 'id' && key !== 'slug') url.searchParams.set(key, value);
+      url.hash = location.hash;
       history.replaceState(history.state, '', url);
     }
 
@@ -89,12 +146,20 @@
         ({ event } = await API.events.get(id));
         tidyAddress();
         render();
+        // The form is drawn after the page loads, so the browser can't jump to it by itself
+        if (location.hash === '#register') document.getElementById('register')?.scrollIntoView();
       } catch (err) {
         UI.error(root, err, load);
       }
     }
 
-    window.onLangChange = render;
+    window.onLangChange = () => {
+      const old = document.getElementById('team-form');
+      if (old?.hidden) return; // keep the confirmation on screen
+      const typed = old ? [...old.elements].filter((f) => f.id).map((f) => [f.id, f.value]) : [];
+      render();
+      for (const [name, value] of typed) document.getElementById(name).value = value;
+    };
     load();
   </script>
 </body>

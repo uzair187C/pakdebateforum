@@ -1343,6 +1343,11 @@
 .fold[open] summary::after { transform: translateY(3px) rotate(225deg); }
 .fold__body { padding-bottom: var(--sp-8); }
 
+/* ── Team registration, on the tournament's page ── */
+.team-form { margin-top: var(--sp-12); scroll-margin-top: calc(var(--nav-height) + var(--sp-6)); }
+.team-form__title { margin-bottom: var(--sp-6); font-size: var(--text-heading-lg); line-height: 1.1; }
+.team-form__hint { margin-top: var(--sp-1); font-size: var(--text-body-sm); color: var(--color-text-muted); }
+
 /* Not-found and error pages */
 .hero--message { min-height: 80vh; min-height: 80svh; }
 

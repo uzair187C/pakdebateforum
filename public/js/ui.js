@@ -59,12 +59,13 @@ const UI = (() => {
   /** Every event has a short address of its own, such as /rdo. */
   const eventUrl = (e) => (/^[a-z0-9-]+$/.test(e.slug || '') ? `/${e.slug}` : `/event?id=${encodeURIComponent(e.slug || e.id)}`);
 
-  /** The button that signs people up: the event's own form if it has one, otherwise ours. */
+  /** The button that signs people up: the event's own form if it has one, otherwise ours.
+      Tournaments have the form on their own page. */
   function registerButton(e, size = '') {
     const outside = /^https:\/\//i.test(e.registration_url || '');
     const href = outside
       ? e.registration_url
-      : `/register?type=event&id=${encodeURIComponent(e.id)}&name=${encodeURIComponent(I18N.db(e.slug, 'title', e.title))}`;
+      : e.type === 'tournament' ? `${eventUrl(e)}#register` : `/register?type=event&id=${encodeURIComponent(e.id)}&name=${encodeURIComponent(I18N.db(e.slug, 'title', e.title))}`;
     return `<a href="${esc(href)}" class="btn btn--primary ${size}"${outside ? ' target="_blank" rel="noopener"' : ''}>${esc(t('btn.register_now'))}${outside ? `<span class="sr-only"> ${esc(t('event.new_tab'))}</span>` : ''}</a>`;
   }
 
@@ -255,9 +256,10 @@ const UI = (() => {
 
   function fieldError(field) {
     const value = field.value.trim();
-    if (field.required && !value) return t('form.required');
+    if (field.required && !value && !field.validity.badInput) return t('form.required');
+    if (field.validity.badInput) return t('form.number');
     if (field.type === 'email' && value && !EMAIL.test(value)) return t('form.email');
-    if (field.type === 'number' && value && !field.validity.valid) return t('form.age');
+    if (field.type === 'number' && value && !field.validity.valid) return t(field.id === 'age' ? 'form.age' : 'form.number');
     return '';
   }
 

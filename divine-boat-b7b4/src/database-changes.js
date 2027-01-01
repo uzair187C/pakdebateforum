@@ -86,6 +86,19 @@ const CHANGES = [
       ];
     },
   },
+  {
+    // Tournaments register teams on this site, and the Ramadan event stops using Google Forms
+    name: '0004_team_registration',
+    async statements(db) {
+      const { results } = await db.prepare('PRAGMA table_info(registrations)').all();
+      const present = results.map((c) => c.name);
+      return [
+        ...['team_slots', 'judge_slots'].filter((c) => !present.includes(c))
+          .map((c) => db.prepare(`ALTER TABLE registrations ADD COLUMN ${c} INTEGER`)),
+        db.prepare("UPDATE events SET registration_url = NULL WHERE slug = 'rdo' AND registration_url = 'https://forms.gle/ioWWrR8aqXHWoKQ46'"),
+      ];
+    },
+  },
 ];
 
 export async function applyChanges(db) {
