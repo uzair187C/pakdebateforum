@@ -406,10 +406,35 @@ async function adminListEvents(env) {
   return json({ events: results });
 }
 
+const EVENT_TYPES = ['tournament', 'workshop', 'camp', 'seminar'];
+const EVENT_STATUSES = ['upcoming', 'open', 'closed', 'completed', 'cancelled'];
+
+/** What is wrong with the event fields that were sent, in words for the admin, or null. */
+function eventProblem(b) {
+  if (b.type && !EVENT_TYPES.includes(b.type)) return `Type must be one of: ${EVENT_TYPES.join(', ')}`;
+  if (b.status && !EVENT_STATUSES.includes(b.status)) return `Status must be one of: ${EVENT_STATUSES.join(', ')}`;
+  for (const [f, name] of [['date_start', 'Start date'], ['date_end', 'End date'], ['registration_deadline', 'Registration deadline']]) {
+    if (b[f] && !/^\d{4}-\d{2}-\d{2}$/.test(b[f])) return `${name} must look like 2027-02-12`;
+  }
+  if (b.date_start && b.date_end && b.date_end < b.date_start) return 'The end date is before the start date';
+  return null;
+}
+
 async function adminCreateEvent(env, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
-  for (const f of ['slug', 'title', 'type', 'date_start']) if (!b[f]) return err(`Missing: ${f}`);
+  for (const [f, name] of [['title', 'a title'], ['slug', 'a web address'], ['type', 'a type'], ['date_start', 'a start date']]) {
+    if (!b[f]) return err(`Please add ${name}`);
+  }
+  b.slug = String(b.slug).trim().toLowerCase();
+  if (!/^[a-z0-9-]+$/.test(b.slug) || /^\d+$/.test(b.slug)) return err('The web address can use letters, numbers and hyphens only, with at least one letter');
+  const problem = eventProblem(b);
+  if (problem) return err(problem);
+  // A page of the site, such as /about, would hide an event with the same address
+  const isPage = ['api', 'static', 'assets'].includes(b.slug) ||
+    (await env.ASSETS?.fetch(new Request(`${new URL(req.url).origin}/${b.slug}`)))?.ok;
+  const isUsed = await env.DB.prepare('SELECT id FROM events WHERE slug = ?').bind(b.slug).first();
+  if (isPage || isUsed) return err(`The web address “${b.slug}” is already in use. Please choose another.`, 409);
   const r = await env.DB.prepare(`
     INSERT INTO events (slug,title,type,description,venue,city,date_start,date_end,
       registration_deadline,max_participants,fee,status,program_id,
@@ -428,6 +453,8 @@ async function adminCreateEvent(env, req) {
 async function adminUpdateEvent(env, id, req) {
   const b = await body(req);
   if (!b) return err('Invalid JSON');
+  const problem = eventProblem(b);
+  if (problem) return err(problem);
   return updateRow(env, 'events', id, b,
     ['title', 'type', 'description', 'venue', 'city', 'date_start', 'date_end', 'registration_deadline', 'max_participants', 'fee', 'status',
       'fee_note', 'registration_url', 'image_url', 'details', 'featured'],

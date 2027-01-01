@@ -75,6 +75,7 @@
     .dtable tr:hover td{background:var(--c-surface)}
     .action-row{display:flex;gap:.375rem;white-space:nowrap}
     .btn-xs{padding:.25rem .625rem;font-size:.75rem;border-radius:5px;border:1px solid var(--c-border-2);background:var(--c-surface-2);color:var(--c-text-muted);cursor:pointer;transition:all 160ms}
+    a.btn-xs{text-decoration:none;display:inline-block}
     .btn-xs:hover{border-color:var(--c-accent);color:var(--c-accent)}
     .btn-xs.danger:hover{border-color:#ef4444;color:#ef4444}
     .st-select{background:var(--c-surface-2);border:1px solid var(--c-border-2);color:var(--c-text-muted);border-radius:5px;padding:2px 6px;font-size:.75rem;cursor:pointer}
@@ -97,6 +98,13 @@
     .fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--c-accent)}
     .fg textarea{resize:vertical;min-height:90px}
     .drawer-actions{display:flex;gap:.75rem;margin-top:1.5rem}
+    .fg input:disabled{opacity:.6}
+    .ai-fill{border:1px solid var(--c-border-2);border-radius:8px;padding:.75rem 1rem;margin-bottom:1.25rem;font-size:.875rem}
+    .ai-fill summary{cursor:pointer;font-weight:600}
+    .ai-fill ol{padding-left:1.1rem;color:var(--c-text-muted);line-height:1.7}
+    /* ── Spreadsheet buttons ── */
+    .export-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+    #reg-total{margin-right:auto;font-size:.875rem;color:var(--c-text-muted)}
     /* ── Empty / error ── */
     .empty{padding:3rem;text-align:center;color:var(--c-text-sub);font-size:.875rem}
     .loading{padding:2rem;text-align:center;color:var(--c-text-sub)}
@@ -176,7 +184,7 @@
           <option value="closed">Closed</option>
           <option value="completed">Completed</option>
         </select>
-        <button class="btn btn--ghost btn--sm" onclick="exportCSV('events-body', ['ID','Title','Type','City','Date','Status','Regs'], 'events')">⬇ CSV</button>
+        <button class="btn btn--ghost btn--sm" onclick="exportCSV('events-body', ['ID','Title','Type','City','Date','Regs','Status'], 'events')">⬇ CSV</button>
       </div>
       <div class="tbl-wrap">
         <table class="dtable"><thead><tr><th>ID</th><th>Title</th><th>Type</th><th>City</th><th>Date</th><th>Regs</th><th>Status</th><th>Actions</th></tr></thead>
@@ -208,17 +216,21 @@
         <h2>Registrations</h2>
         <div class="actions">
           <button class="btn btn--ghost btn--sm" onclick="loadRegistrations()">↻ Refresh</button>
-          <button class="btn btn--ghost btn--sm" onclick="exportCSV('regs-body', ['ID','Type','For','Name','Email','Contact','Institution','Teams','Judges','Level','Notes','Status','Date'], 'registrations')">⬇ CSV</button>
         </div>
       </div>
       <div class="toolbar">
-        <input class="search-input" id="reg-search" placeholder="Search name, email, institution…" oninput="loadRegistrations()"/>
-        <select class="filter-select" id="reg-type-f" onchange="loadRegistrations()">
-          <option value="">All Types</option><option value="event">Event</option><option value="program">Program</option>
-        </select>
-        <select class="filter-select" id="reg-status-f" onchange="loadRegistrations()">
+        <input class="search-input" id="reg-search" aria-label="Search registrations" placeholder="Search name, email, contact, institution, notes…" oninput="showRegistrations()"/>
+        <select class="filter-select" id="reg-for-f" aria-label="Event or program" onchange="showRegistrations()"><option value="">All events and programs</option></select>
+        <select class="filter-select" id="reg-status-f" aria-label="Status" onchange="showRegistrations()">
           <option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="rejected">Rejected</option>
         </select>
+      </div>
+      <div class="export-row">
+        <span id="reg-total"></span>
+        <button class="btn btn--primary btn--sm" onclick="exportRegistrations('excel')">Download Excel</button>
+        <button class="btn btn--ghost btn--sm" onclick="exportRegistrations('sheets')">Copy for Google Sheets</button>
+        <button class="btn btn--ghost btn--sm" onclick="exportRegistrations('csv')">Download CSV</button>
+        <button class="btn btn--ghost btn--sm" onclick="exportRegistrations('emails')">Copy emails</button>
       </div>
       <div class="tbl-wrap">
         <table class="dtable"><thead><tr><th>ID</th><th>Type</th><th>For</th><th>Name</th><th>Email</th><th>Contact</th><th>Institution</th><th>Teams</th><th>Judges</th><th>Level</th><th>Notes</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
@@ -299,6 +311,7 @@
 
 <script src="/js/api.js"></script>
 <script src="/js/toast.js"></script>
+<script src="/js/spreadsheet.js"></script>
 <script src="/js/admin.js"></script>
 </body>
 </html>
