@@ -8,6 +8,8 @@
 let _drawerType = null;
 let _drawerId   = null;
 let _coachesList = [];
+let _events = [];
+let _registrations = [];
 
 // ── Auth ──────────────────────────────────────────────────
 async function tryLogin() {
@@ -71,14 +73,11 @@ function init() {
 }
 
 // ── Panel nav ─────────────────────────────────────────────
-document.querySelectorAll('.nav-btn[data-p]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById('panel-' + btn.dataset.p).classList.add('active');
-  });
-});
+function showPanel(name) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.p === name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+}
+document.querySelectorAll('.nav-btn[data-p]').forEach(btn => btn.addEventListener('click', () => showPanel(btn.dataset.p)));
 
 // ── Helpers ───────────────────────────────────────────────
 const $ = id => document.getElementById(id);
@@ -129,7 +128,12 @@ function setRows(tbodyId, html) {
 async function updateStatus(type, id, status) {
   try {
     if (type === 'event')        await API.admin.events.update(id, { status });
-    if (type === 'registration') await API.admin.registrations.update(id, { status });
+    if (type === 'registration') {
+      await API.admin.registrations.update(id, { status });
+      const saved = _registrations.find(r => r.id === Number(id));
+      if (saved) saved.status = status;
+      showRegistrations();
+    }
     if (type === 'feedback')     await API.admin.feedback.update(id, { status });
     if (window.showToast) window.showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} #${id} status updated to '${status}'`, 'success');
     loadDashboard();
@@ -174,18 +178,20 @@ function filterTable(tbodyId, query, colIdxs) {
 function exportCSV(tbodyId, headers, filename) {
   const rows = [headers];
   document.querySelectorAll(`#${tbodyId} tr`).forEach(row => {
-    if (row.style.display === 'none') return;
-    const cells = Array.from(row.cells).map(c => {
-      const text = (c.querySelector('select')?.value ?? c.textContent).trim();
-      // A leading quote mark stops spreadsheets from running typed-in text as a formula
-      const safe = /^[=@]|^[+-](?![\d\s()-]*$)/.test(text) ? `'${text}` : text;
-      return `"${safe.replace(/"/g,'""')}"`;
-    });
-    rows.push(cells.slice(0, headers.length));
+    if (row.style.display === 'none' || row.cells.length < headers.length) return;
+    rows.push(Array.from(row.cells).slice(0, headers.length)
+      .map(c => (c.querySelector('select')?.value ?? c.textContent).trim()));
   });
-  const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${filename}_${Date.now()}.csv` });
-  a.click();
+  Spreadsheet.downloadCSV(rows, filename);
+}
+
+async function copyText(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    window.showToast(done, 'success');
+  } catch {
+    window.showToast('The browser did not allow copying. Please try again.', 'error');
+  }
 }
 
 // ── Dashboard ─────────────────────────────────────────────
@@ -215,26 +221,94 @@ async function loadDashboard() {
 // ── Events ────────────────────────────────────────────────
 async function loadEvents() {
   try {
-    const { events } = await API.admin.events.list();
-    setRows('events-body', events.map(e => `<tr>
+    ({ events: _events } = await API.admin.events.list());
+    const wanted = $('ev-status-f').value;
+    setRows('events-body', _events.filter(e => !wanted || e.status === wanted).map(e => `<tr>
       <td>${e.id}</td>
       <td><strong>${escapeHtml(e.title)}</strong></td>
       <td>${bx(e.type)}</td>
       <td>${escapeHtml(e.city||'—')}</td>
       <td>${sd(e.date_start)}</td>
-      <td>${e.reg_count||0}</td>
+      <td><button class="btn-xs" title="See these registrations" onclick="showEventRegistrations(${e.id})">${e.reg_count||0}</button></td>
       <td>${stSelect(e.id, e.status, 'event')}</td>
-      <td>${actionBtns('event', e.id, 'editEvent')}</td>
+      <td><div class="action-row">
+        <a class="btn-xs" href="/${encodeURIComponent(e.slug)}" target="_blank" rel="noopener">View</a>
+        <button class="btn-xs" onclick="copyEvent(${e.id})">Copy</button>
+        <button class="btn-xs" onclick="editEvent(${e.id})">Edit</button>
+        <button class="btn-xs danger" onclick="del('event',${e.id})">Delete</button>
+      </div></td>
     </tr>`).join(''));
   } catch(e) { setRows('events-body', `<tr><td colspan="8" class="empty">${escapeHtml(e.message)}</td></tr>`); }
 }
 
 function editEvent(id) {
-  API.admin.events.list().then(({ events }) => {
-    const ev = events.find(e => e.id === id);
-    if (!ev) return;
-    openDrawer('event', ev);
+  const ev = _events.find(e => e.id === id);
+  if (ev) openDrawer('event', ev);
+}
+
+/** A new event that starts from an old one. The name, address and dates are left to fill in. */
+function copyEvent(id) {
+  const ev = _events.find(e => e.id === id);
+  if (!ev) return;
+  openDrawer('event', {
+    ...ev, id: null, slug: '', title: '', status: 'upcoming', featured: 0,
+    date_start: '', date_end: '', registration_deadline: '',
   });
+  showMsg('drawer-msg', `Copied from “${ev.title}”. Add a title and dates, and check the full details for old dates.`);
+}
+
+/* What an AI needs to know to fill in the event form. The names match the API and AGENTS.md. */
+const AI_PROMPT = `Turn the event announcement at the end into one JSON object for the Pak Debate Forum website. Reply with the JSON only.
+
+Fields (leave out any the announcement does not answer, and never make anything up):
+- title
+- slug: short web address, lowercase letters, numbers and hyphens, e.g. "rdo"
+- type: "tournament", "workshop", "camp" or "seminar"
+- status: "open" if registration is open now, otherwise "upcoming"
+- date_start, date_end, registration_deadline: YYYY-MM-DD
+- venue, city: for online events, city is "Online" and venue is the app, e.g. "Zoom"
+- fee: number in PKR, 0 if free
+- fee_note: short text shown instead of the fee, only when one number is not enough
+- max_participants: number
+- registration_url: only if people must register on another website
+- description: one or two plain sentences
+- details: everything else (format, schedule, fees, rules) as lines of text:
+  "## Heading" starts a section, "### Day 1" starts a box inside it, "Label: value" is a row, "- point" is a bullet
+
+Announcement:
+`;
+
+const EVENT_INPUTS = {
+  title: 'd-title', slug: 'd-slug', type: 'd-type', status: 'd-status',
+  date_start: 'd-date-start', date_end: 'd-date-end', registration_deadline: 'd-deadline',
+  venue: 'd-venue', city: 'd-city', fee: 'd-fee', fee_note: 'd-fee-note', max_participants: 'd-max',
+  registration_url: 'd-reg-url', image_url: 'd-image', featured: 'd-featured', description: 'd-desc', details: 'd-details',
+};
+
+/** Fills the event form from an AI's answer. Nothing is saved until Save is pressed. */
+function fillFromAI() {
+  const text = $('d-ai').value;
+  let data;
+  try { data = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)); } catch { /* told below */ }
+  if (!data || typeof data !== 'object') return window.showToast('That is not the answer we need. Copy the AI’s whole reply, from { to }.', 'error');
+  const missed = [];
+  for (const [field, id] of Object.entries(EVENT_INPUTS)) {
+    if (data[field] === undefined || data[field] === null) continue;
+    const value = typeof data[field] === 'boolean' ? String(Number(data[field])) : String(data[field]);
+    $(id).value = value;
+    if (value && !$(id).value) missed.push(field.replace(/_/g, ' ')); // the browser refuses a wrong date or choice
+  }
+  if ($('d-type').value === '') $('d-type').value = 'tournament';
+  if ($('d-status').value === '') $('d-status').value = 'upcoming';
+  $('d-ai').closest('details').open = false;
+  window.showToast(missed.length ? `Filled in. Please set by hand: ${missed.join(', ')}` : 'Filled in. Check it, then press Save.', missed.length ? 'info' : 'success');
+}
+
+/** Suggests a web address from the title until someone types their own. */
+function suggestSlug() {
+  const slug = $('d-slug');
+  if (_drawerId || slug.dataset.typed) return;
+  slug.value = $('d-title').value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 }
 
 // ── Programs ──────────────────────────────────────────────
@@ -265,34 +339,91 @@ function editProgram(id) {
 
 // ── Registrations ─────────────────────────────────────────
 async function loadRegistrations() {
-  const type   = $('reg-type-f')?.value   || '';
-  const status = $('reg-status-f')?.value || '';
-  const search = $('reg-search')?.value   || '';
-  let q = '';
-  const parts = [];
-  if (type)   parts.push(`type=${type}`);
-  if (search) parts.push(`search=${encodeURIComponent(search)}`);
-  if (parts.length) q = '?' + parts.join('&');
   try {
-    let { registrations } = await API.admin.registrations.list(q);
-    if (status) registrations = registrations.filter(r => r.status === status);
-    setRows('regs-body', registrations.map(r => `<tr>
-      <td>${r.id}</td>
-      <td>${bx(r.type)}</td>
-      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(r.ref_title||'')}">${escapeHtml(tr(r.ref_title,30))}</td>
-      <td><strong>${escapeHtml(r.full_name)}</strong></td>
-      <td>${escapeHtml(r.email)}</td>
-      <td>${escapeHtml(r.phone||'—')}</td>
-      <td>${escapeHtml(r.institution||'—')}</td>
-      <td>${r.team_slots ?? '—'}</td>
-      <td>${r.judge_slots ?? '—'}</td>
-      <td>${escapeHtml(r.experience_level||'—')}</td>
-      <td style="min-width:160px;white-space:normal">${escapeHtml(r.notes||'—')}</td>
-      <td>${stSelect(r.id, r.status, 'registration')}</td>
-      <td>${sd(r.created_at)}</td>
-      <td>${actionBtns('registration', r.id, null)}</td>
-    </tr>`).join(''));
+    ({ registrations: _registrations } = await API.admin.registrations.list());
+    const groups = new Map();
+    for (const r of _registrations) {
+      const key = `${r.type}:${r.reference_id}`;
+      const group = groups.get(key) || { title: r.ref_title || `Deleted ${r.type}`, count: 0 };
+      group.count++;
+      groups.set(key, group);
+    }
+    const select = $('reg-for-f'), chosen = select.value;
+    select.innerHTML = '<option value="">All events and programs</option>' +
+      [...groups].map(([key, g]) => `<option value="${key}">${escapeHtml(g.title)} (${g.count})</option>`).join('');
+    select.value = groups.has(chosen) ? chosen : '';
+    showRegistrations();
   } catch(e) { setRows('regs-body', `<tr><td colspan="14" class="empty">${escapeHtml(e.message)}</td></tr>`); }
+}
+
+/** The registrations that match the search box and filters. Downloads use the same list. */
+function chosenRegistrations() {
+  const [type, ref] = $('reg-for-f').value.split(':');
+  const status = $('reg-status-f').value;
+  const words = $('reg-search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  return _registrations.filter(r => {
+    if (type && (r.type !== type || String(r.reference_id) !== ref)) return false;
+    if (status && r.status !== status) return false;
+    const text = [r.id, r.full_name, r.email, r.phone, r.institution, r.ref_title, r.notes].join(' ').toLowerCase();
+    return words.every(w => text.includes(w));
+  });
+}
+
+/* The database keeps UTC; Pakistan is five hours ahead all year */
+const pakistanTime = s => {
+  const time = new Date(`${String(s).replace(' ', 'T')}Z`);
+  return isNaN(time) ? '' : new Date(time.getTime() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+};
+
+function showRegistrations() {
+  const list = chosenRegistrations();
+  const sum = field => list.reduce((n, r) => n + (r[field] || 0), 0);
+  $('reg-total').textContent = `${list.length} ${list.length === 1 ? 'registration' : 'registrations'}, ${sum('team_slots')} teams, ${sum('judge_slots')} judges`;
+  setRows('regs-body', list.map(r => `<tr>
+    <td>${r.id}</td>
+    <td>${bx(r.type)}</td>
+    <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(r.ref_title||'')}">${escapeHtml(tr(r.ref_title,30))}</td>
+    <td><strong>${escapeHtml(r.full_name)}</strong></td>
+    <td>${escapeHtml(r.email)}</td>
+    <td>${escapeHtml(r.phone||'—')}</td>
+    <td>${escapeHtml(r.institution||'—')}</td>
+    <td>${r.team_slots ?? '—'}</td>
+    <td>${r.judge_slots ?? '—'}</td>
+    <td>${escapeHtml(r.experience_level||'—')}</td>
+    <td style="min-width:160px;white-space:normal">${escapeHtml(r.notes||'—')}</td>
+    <td>${stSelect(r.id, r.status, 'registration')}</td>
+    <td style="white-space:nowrap">${pakistanTime(r.created_at)}</td>
+    <td>${actionBtns('registration', r.id, null)}</td>
+  </tr>`).join(''));
+}
+
+function showEventRegistrations(id) {
+  $('reg-search').value = '';
+  $('reg-status-f').value = '';
+  $('reg-for-f').value = `event:${id}`;
+  if ($('reg-for-f').selectedIndex < 0) {
+    $('reg-for-f').value = '';
+    return window.showToast('No registrations for this event yet.', 'info');
+  }
+  showRegistrations();
+  showPanel('registrations');
+}
+
+function exportRegistrations(how) {
+  const list = chosenRegistrations();
+  if (!list.length) return window.showToast('There are no registrations to export.', 'info');
+  const many = `${list.length} ${list.length === 1 ? 'registration' : 'registrations'}`;
+  if (how === 'emails') {
+    const emails = [...new Set(list.map(r => r.email))];
+    return copyText(emails.join(', '), `Copied ${emails.length} email ${emails.length === 1 ? 'address' : 'addresses'}. Paste them into Bcc.`);
+  }
+  const rows = [
+    ['ID', 'Event or program', 'Name', 'Email', 'Contact', 'Institution', 'Teams', 'Judges', 'Age', 'Level', 'Notes', 'Status', 'Registered (Pakistan time)'],
+    ...list.map(r => [r.id, r.ref_title, r.full_name, r.email, r.phone, r.institution, r.team_slots, r.judge_slots, r.age, r.experience_level, r.notes, r.status, pakistanTime(r.created_at)]),
+  ];
+  if (how === 'sheets') return copyText(Spreadsheet.pasteText(rows), `Copied ${many}. Open Google Sheets, click cell A1 and paste.`);
+  how === 'excel' ? Spreadsheet.downloadExcel(rows, 'registrations') : Spreadsheet.downloadCSV(rows, 'registrations');
+  window.showToast(`Downloaded ${many}.`, 'success');
 }
 
 // ── Feedback ──────────────────────────────────────────────
@@ -372,16 +503,25 @@ const coachOpts = () => `<option value="">— No coach —</option>` +
 
 const FORMS = {
   event: (d) => `
+    ${d?.id ? '' : `<details class="ai-fill">
+      <summary>Fill this in with AI</summary>
+      <ol>
+        <li><button type="button" class="btn-xs" onclick="copyText(AI_PROMPT, 'Copied. Paste it into any AI chat, then add your announcement.')">Copy the instructions</button> and paste them into ChatGPT, Gemini or Claude, followed by your announcement.</li>
+        <li>Paste the AI’s reply here.</li>
+      </ol>
+      <div class="fg"><textarea id="d-ai" aria-label="The AI’s reply" placeholder="{ &quot;title&quot;: … }"></textarea></div>
+      <button type="button" class="btn btn--ghost btn--sm" onclick="fillFromAI()">Fill the form</button>
+    </details>`}
     <div class="drow">
-      <div class="fg"><label>Web address *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. rdo"/></div>
-      <div class="fg"><label>Title *</label><input id="d-title" value="${escapeHtml(d?.title||'')}" placeholder="Event title"/></div>
+      <div class="fg"><label>Title *</label><input id="d-title" value="${escapeHtml(d?.title||'')}" placeholder="Event title" oninput="suggestSlug()"/></div>
+      <div class="fg"><label>Web address *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. rdo" oninput="this.dataset.typed = this.value" ${d?.id ? 'disabled title="Fixed, so links already shared keep working"' : ''}/></div>
     </div>
     <div class="drow">
       <div class="fg"><label>Type *</label><select id="d-type">
         ${['tournament','workshop','camp','seminar'].map(t=>`<option ${d?.type===t?'selected':''}>${t}</option>`).join('')}
       </select></div>
       <div class="fg"><label>Status</label><select id="d-status">
-        ${['upcoming','open','closed','completed'].map(s=>`<option ${d?.status===s?'selected':''}>${s}</option>`).join('')}
+        ${[['upcoming','upcoming (not open yet)'],['open','open (sign-ups on)'],['closed','closed'],['completed','completed']].map(([s,name])=>`<option value="${s}" ${d?.status===s?'selected':''}>${name}</option>`).join('')}
       </select></div>
     </div>
     <div class="drow">
@@ -476,6 +616,7 @@ function openDrawer(type, data) {
   }
   $('drawer-overlay').classList.add('open');
   $('drawer').classList.add('open');
+  $('drawer').scrollTop = 0;
 }
 
 function closeDrawer() {

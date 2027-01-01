@@ -1,7 +1,7 @@
 import { env, createExecutionContext, waitOnExecutionContext } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, it, expect } from 'vitest';
 import worker, { effectiveStatus } from '../src';
-import { applyChanges } from '../src/database-changes.js';
+import { applyChanges, newEvent } from '../src/database-changes.js';
 import schema from '../schema.sql?raw';
 
 const KEY = 'key-used-only-in-tests';
@@ -171,6 +171,26 @@ describe('with data', () => {
 		});
 		expect(response.status).toBe(201);
 		expect(await DB.prepare("SELECT * FROM events WHERE slug='new'").first()).toMatchObject(extra);
+	});
+
+	it('explains what is wrong with a new event', async () => {
+		const { token } = await (await login(KEY, withKey)).json();
+		const ASSETS = { fetch: async (r) => new Response('', { status: new URL(r.url).pathname === '/about' ? 200 : 404 }) };
+		const good = { slug: 'spring', title: 'Spring', type: 'tournament', date_start: '2999-03-02' };
+		const add = (data) => call('/api/admin/events', { ...withKey, ASSETS }, {
+			method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...good, ...data }),
+		});
+		for (const bad of [{ title: '' }, { slug: 'a b' }, { slug: '2027' }, { type: 'party' }, { status: 'opne' }, { date_start: '2 March' }, { date_end: '2999-03-01' }]) {
+			expect((await add(bad)).status).toBe(400);
+		}
+		for (const slug of ['next', 'NEXT', 'about', 'api']) expect((await add({ slug })).status).toBe(409);
+		expect((await add({})).status).toBe(201);
+	});
+
+	it('adds an event from the code', async () => {
+		const change = newEvent('test', { slug: 'coded', title: 'Coded', type: 'camp', date_start: '2999-05-01' });
+		await DB.batch([...(await change.statements(DB)), ...(await change.statements(DB))]);
+		expect((await DB.prepare("SELECT title, status FROM events WHERE slug='coded'").all()).results).toEqual([{ title: 'Coded', status: 'upcoming' }]);
 	});
 
 	it('updates an older database once, and leaves later admin edits alone', async () => {

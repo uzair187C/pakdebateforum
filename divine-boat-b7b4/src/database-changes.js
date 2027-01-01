@@ -48,6 +48,20 @@ Closing ceremony: 03:15 AM – 03:30 AM
 - Registration fees are non-refundable.
 - We keep fees affordable so teams from all backgrounds can take part, while maintaining a high-quality competition.`;
 
+/**
+ * A change that adds one event, for events made in the code rather than the admin page:
+ *   newEvent('0005_spring_open', { slug: 'spring', title: 'Spring Open', type: 'tournament', date_start: '2027-04-10', … }),
+ * AGENTS.md lists the fields. It does nothing if an event already has that address.
+ */
+export const newEvent = (name, event) => ({
+  name,
+  async statements(db) {
+    const columns = Object.keys(event);
+    return [db.prepare(`INSERT OR IGNORE INTO events (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})`)
+      .bind(...Object.values(event))];
+  },
+});
+
 const CHANGES = [
   {
     name: '0001_event_details',

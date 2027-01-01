@@ -41,6 +41,8 @@ Direct access to experienced coaches, adjudicators, and debate mentors committed
 
 ## Working on the site
 
+[AGENTS.md](AGENTS.md) explains how the site works, how to add an event, and how to get registrations into a spreadsheet. AI tools should read it first.
+
 | Folder | What is in it |
 | --- | --- |
 | `public/` | The pages, styles, scripts and images. Edit these. |
