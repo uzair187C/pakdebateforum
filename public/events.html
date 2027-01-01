@@ -38,7 +38,7 @@
         "@type": "EducationEvent",
         "name": "Ramadan Debate Open 2027",
         "description": "The 5th edition of Pak Debate Forum's online British Parliamentary tournament, held after iftaar over three nights, with Open, Novice and Schools breaks.",
-        "url": "https://pakdebateforum.com/event?id=ramadan-debate-open-2027",
+        "url": "https://pakdebateforum.com/rdo",
         "image": "https://pakdebateforum.com/assets/events/ramadan-debate-open-2027.webp",
         "startDate": "2027-02-12T19:30:00+05:00",
         "endDate": "2027-02-15T03:30:00+05:00",
@@ -51,7 +51,7 @@
         "eventStatus": "https://schema.org/EventScheduled",
         "location": {
           "@type": "VirtualLocation",
-          "url": "https://pakdebateforum.com/event?id=ramadan-debate-open-2027"
+          "url": "https://pakdebateforum.com/rdo"
         },
         "offers": [
           { "@type": "Offer", "name": "Early bird, Pakistani team", "price": "2500", "priceCurrency": "PKR", "validThrough": "2027-01-15T23:59:59+05:00", "url": "https://forms.gle/ioWWrR8aqXHWoKQ46" },
@@ -187,7 +187,7 @@
       const wanted = status === 'upcoming' ? ['upcoming', 'open'] : [status];
       const list = status ? events.filter((e) => wanted.includes(e.status)) : events;
       el.innerHTML = list.length
-        ? list.filter(UI.isFeatured).map((e) => UI.featuredEvent(e, 'h2')).join('') + list.filter((e) => !UI.isFeatured(e)).map(row).join('')
+        ? list.filter(UI.isFeatured).map((e) => UI.eventHero(e)).join('') + list.filter((e) => !UI.isFeatured(e)).map(row).join('')
         : UI.empty({ title: UI.t('events.empty_title'), text: UI.t('events.empty_text') });
     }
 

@@ -121,6 +121,29 @@ describe('with data', () => {
 		expect(event.registration_url).toBe('https://forms.example/a');
 	});
 
+	it('gives each event a page at its short address', async () => {
+		const ASSETS = { fetch: async (r) => (new URL(r.url).pathname === '/event'
+			? new Response('<head><title>Event</title></head>', { headers: { 'Content-Type': 'text/html' } })
+			: new Response('missing', { status: 404 })) };
+		const site = { ...withKey, ASSETS };
+		await DB.prepare(`UPDATE events SET title='A "B" <c>', description='D' WHERE id=1`).run();
+		const page = await call('/next', site);
+		expect(page.status).toBe(200);
+		const html = await page.text();
+		expect(html).toContain('<title>A "B" &lt;c&gt; — Pak Debate Forum</title>');
+		expect(html).toContain('<link rel="canonical" href="https://pakdebateforum.com/next" />');
+		expect(html).toContain('content="A &quot;B&quot; &lt;c> — Pak Debate Forum"');
+		for (const old of ['/next/', '/NEXT']) {
+			const moved = await call(`${old}?lang=zh`, site, { redirect: 'manual' });
+			expect(moved.status).toBe(301);
+			expect(moved.headers.get('Location')).toBe('http://example.com/next?lang=zh');
+		}
+		await DB.prepare("UPDATE events SET slug='rdo' WHERE id=4").run();
+		expect((await call('/ramadan-debate-open-2027', site, { redirect: 'manual' })).headers.get('Location')).toBe('http://example.com/rdo');
+		expect((await (await call('/api/events/ramadan-debate-open-2027', site)).json()).event.slug).toBe('rdo');
+		for (const path of ['/nothing', '/1', '/next/more']) expect((await call(path, site)).status).toBe(404);
+	});
+
 	it('saves every event field an admin fills in', async () => {
 		const { token } = await (await login(KEY, withKey)).json();
 		const extra = { fee_note: 'PKR 1 per team', registration_url: 'https://forms.example/b', image_url: '/p.webp', details: '## A\nB: C', featured: 1 };
@@ -141,11 +164,11 @@ describe('with data', () => {
 		].map((s) => DB.prepare(s)));
 		await Promise.all([applyChanges(DB), applyChanges(DB)]);
 		const slugs = async () => (await DB.prepare('SELECT slug FROM events ORDER BY id').all()).results.map((e) => e.slug);
-		expect(await slugs()).toEqual(['kept', 'ramadan-debate-open-2027']);
-		const event = await DB.prepare("SELECT * FROM events WHERE slug='ramadan-debate-open-2027'").first();
-		expect(event).toMatchObject({ featured: 1, status: 'open', registration_url: 'https://forms.gle/ioWWrR8aqXHWoKQ46' });
+		expect(await slugs()).toEqual(['kept', 'rdo']);
+		const event = await DB.prepare("SELECT * FROM events WHERE slug='rdo'").first();
+		expect(event).toMatchObject({ featured: 1, status: 'open', registration_url: 'https://forms.gle/ioWWrR8aqXHWoKQ46', image_url: '/assets/events/ramadan-debate-open-art.webp' });
 		expect(event.details).toContain('\n### Day 1: Friday, 12 February\n');
-		await DB.prepare("DELETE FROM events WHERE slug='ramadan-debate-open-2027'").run();
+		await DB.prepare("DELETE FROM events WHERE slug='rdo'").run();
 		await applyChanges(DB);
 		expect(await slugs()).toEqual(['kept']);
 	});

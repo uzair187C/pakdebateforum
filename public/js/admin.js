@@ -364,7 +364,7 @@ const coachOpts = () => `<option value="">— No coach —</option>` +
 const FORMS = {
   event: (d) => `
     <div class="drow">
-      <div class="fg"><label>Slug *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. nsdc-2027"/></div>
+      <div class="fg"><label>Web address *</label><input id="d-slug" value="${escapeHtml(d?.slug||'')}" placeholder="e.g. rdo"/></div>
       <div class="fg"><label>Title *</label><input id="d-title" value="${escapeHtml(d?.title||'')}" placeholder="Event title"/></div>
     </div>
     <div class="drow">
@@ -393,7 +393,7 @@ const FORMS = {
     </div>
     <div class="fg"><label>Registration link (empty = form on this site)</label><input id="d-reg-url" type="url" value="${escapeHtml(d?.registration_url||'')}" placeholder="https://forms.gle/…"/></div>
     <div class="drow">
-      <div class="fg"><label>Poster image link</label><input id="d-image" value="${escapeHtml(d?.image_url||'')}" placeholder="https://…"/></div>
+      <div class="fg"><label>Picture link (a see-through PNG or WebP blends in best)</label><input id="d-image" value="${escapeHtml(d?.image_url||'')}" placeholder="https://…"/></div>
       <div class="fg"><label>Featured (shown large)</label><select id="d-featured">
         <option value="0">No</option><option value="1" ${d?.featured?'selected':''}>Yes</option>
       </select></div>
