@@ -54,6 +54,11 @@ describe('admin login', () => {
 });
 
 describe('public routes', () => {
+	it('does not let other websites read its answers', async () => {
+		const response = await call('/api/ping', withKey);
+		expect(response.headers.get('Access-Control-Allow-Origin')).toBeNull();
+	});
+
 	it('answers the health check', async () => {
 		const response = await call('/api/ping', withKey);
 		expect(response.status).toBe(200);

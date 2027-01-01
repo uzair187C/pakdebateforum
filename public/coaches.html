@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Meet the coaches and adjudicators behind Pak Debate Forum’s World Schools, British Parliamentary and public speaking programmes." />
-  <meta name="keywords" content="debate coaches, debate faculty, WSDC adjudicators, debate trainers, Pak Debate Forum coaches, 辩论教练, WSDC裁判, 辩论导师团队, 辩论名师, 辩论培训师" />
   <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
@@ -16,8 +15,8 @@
   <!-- Open Graph / WeChat / Social -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
-  <meta property="og:title" content="Faculty &amp; Adjudication Team — Pak Debate Forum" />
-  <meta property="og:description" content="Meet our faculty: international debate champions and broke WSDC adjudicators guiding the next generation." />
+  <meta property="og:title" content="Coaches — Pak Debate Forum" />
+  <meta property="og:description" content="Meet the coaches of Pak Debate Forum." />
   <meta property="og:url" content="https://pakdebateforum.com/coaches" />
   <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
@@ -27,7 +26,7 @@
   <meta name="wechat:description" content="国际辩论名师一对一辅导与辩论特训班团队介绍。" />
   <meta name="wechat:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
 
-  <title data-i18n="title.coaches">Faculty &amp; Adjudication Team — Pak Debate Forum</title>
+  <title data-i18n="title.coaches">Coaches — Pak Debate Forum</title>
 
   <!-- JSON-LD Person & ItemList Schema -->
   <script type="application/ld+json">
@@ -113,8 +112,7 @@
     <section class="page-hero">
       <div class="container">
         <div class="section-header" data-reveal>
-          <p class="eyebrow" data-i18n="about.team_eyebrow">Our Team</p>
-          <h1 class="section-title" style="font-size: var(--text-display-lg);" data-i18n="coaches.hero_title">Meet the Coaches</h1>
+          <h1 class="section-title section-title--page" data-i18n="coaches.hero_title">Meet the Coaches</h1>
           <p class="section-subtitle" data-i18n="coaches.hero_subtitle">Our coaches bring national and international competitive experience. Every programme is designed and delivered by practitioners, not theorists.</p>
         </div>
       </div>
@@ -148,7 +146,7 @@
           <h2 class="card__name">${UI.esc(c.name)}</h2>
           <p class="card__role">${UI.esc(c.title)}</p>
           ${c.bio ? `<p class="card__bio">${UI.esc(c.bio)}</p>` : ''}
-          ${Array.isArray(tags) && tags.length ? `<div class="badge-row badge-row--center">${tags.map((tag) => UI.badge(tag)).join('')}</div>` : ''}
+          ${Array.isArray(tags) && tags.length ? `<p class="card__tags">${UI.esc(tags.join(' · '))}</p>` : ''}
         </article>`;
     }
 

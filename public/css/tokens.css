@@ -295,10 +295,10 @@
   --color-text-on-green:   #FFFFFF;
 
   /* Accents — Restrained accessible gold for light mode (WCAG AA compliant) */
-  --color-accent-gold:           #8C6A21;
+  --color-accent-gold:           #7D5E1C;
   --color-accent-gold-bright:    #76561E;
   --color-accent-gold-highlight: #5A4012;
-  --color-accent-gold-deep:      #8C6A21;
+  --color-accent-gold-deep:      #7D5E1C;
   --color-accent-gold-darkest:   #45320D;
 
   --color-accent-green:        #087A58;

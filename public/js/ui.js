@@ -125,13 +125,6 @@ const UI = (() => {
   const icon = (name, size = 20) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.link}</svg>`;
 
-  /* ── Badges ────────────────────────────────────────────── */
-  const STATUS = { upcoming: 'accent', open: 'green', closed: 'red', completed: 'muted', cancelled: 'red' };
-  const LEVEL = { beginner: 'green', intermediate: 'accent', advanced: 'blue', all: 'muted' };
-  const badge = (text, tone = 'muted') => `<span class="badge badge--${tone}">${esc(text)}</span>`;
-  const statusBadge = (status) => badge(t(`status.${status}`), STATUS[status]);
-  const levelBadge = (level) => badge(t(`level.${level}`), LEVEL[level]);
-
   /* ── Cards ─────────────────────────────────────────────── */
   function programCard(p, heading = 'h3') {
     const ages = p.age_min || p.age_max ? `${p.age_min || ''}${p.age_max ? `–${p.age_max}` : '+'} ${t('program.years')}` : '';
@@ -139,12 +132,9 @@ const UI = (() => {
     return `
       <article class="card card--interactive">
         <div class="card__body">
-          <p class="card__eyebrow">${esc(t(`category.${p.category}`))}</p>
           <${heading} class="card__title">${esc(I18N.db(p.slug, 'title', p.title))}</${heading}>
           <p class="card__description">${esc(I18N.db(p.slug, 'description', p.description))}</p>
-          <div class="badge-row">
-            ${levelBadge(p.level)}${badge(t(`mode.${p.delivery_mode}`))}${p.duration ? badge(p.duration) : ''}
-          </div>
+          <p class="card__meta">${esc([t(`level.${p.level}`), t(`mode.${p.delivery_mode}`), p.duration].filter(Boolean).join(' · '))}</p>
         </div>
         <div class="card__footer">
           <div>
@@ -160,12 +150,13 @@ const UI = (() => {
     return `
       <article class="card card--interactive">
         <div class="card__body">
-          <div class="card__topline"><p class="card__eyebrow">${esc(t(`type.${e.type}`))}</p>${statusBadge(e.status)}</div>
           <${heading} class="card__title">${esc(I18N.db(e.slug, 'title', e.title))}</${heading}>
           <p class="card__description">${esc(I18N.db(e.slug, 'description', e.description))}</p>
           <div class="card__meta">
             <span class="with-icon">${icon('calendar', 14)}${esc(dateRange(e.date_start, e.date_end))}</span>
             ${e.city ? `<span class="with-icon">${icon('pin', 14)}${esc(e.city)}</span>` : ''}
+            <span>${esc(t(`type.${e.type}`))}</span>
+            <span>${esc(t(`status.${e.status}`))}</span>
           </div>
         </div>
         <div class="card__footer">
@@ -349,7 +340,7 @@ const UI = (() => {
   }
 
   return {
-    esc, t, isZh, truncate, date, dateRange, dayAndMonth, fee, price, icon, badge, statusBadge, levelBadge,
+    esc, t, isZh, truncate, date, dateRange, dayAndMonth, fee, price, icon,
     eventFee, eventUrl, registerButton, details, isFeatured, eventHero,
     programCard, eventCard, skeletons, empty, noEvents, error, filterBar, form,
   };

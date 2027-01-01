@@ -23,7 +23,7 @@
       { href: '/about',     key: 'nav.about',    label: t('nav.about', 'About') },
       { href: '/events',    key: 'nav.events',   label: t('nav.events', 'Events') },
       { href: '/academy',   key: 'nav.academy',  label: t('nav.academy', 'Academy') },
-      { href: '/resources', key: 'nav.resources',label: t('nav.resources', 'Resources') },
+      { href: '/results',   key: 'nav.results',  label: t('nav.results', 'Results') },
       { href: '/contact',   key: 'nav.contact',  label: t('nav.contact', 'Contact') },
     ];
   }
@@ -32,12 +32,16 @@
     email: 'pakdebateforum@gmail.com',
   };
 
+  /* Pages that are not in the menu light up the one they belong to */
+  const SECTION = { '/programs': '/academy', '/program': '/academy', '/coaches': '/academy', '/event': '/events' };
+
   /* ── Helper: active route ──────────────────────────────── */
   function active(href) {
     const p = location.pathname;
     if (href === '/' || href === '/index.html') return (p === '/' || p === '/index.html') ? 'is-active' : '';
     const cleanHref = href.replace(/\.html$/, '');
     const cleanP = p.replace(/\.html$/, '');
+    if (SECTION[cleanP] === cleanHref) return 'is-active';
     return (cleanP === cleanHref || cleanP.startsWith(cleanHref + '/')) ? 'is-active' : '';
   }
 
@@ -62,13 +66,13 @@
 
         <nav aria-label="Primary navigation">
           <ul class="nav__links" role="list">
-            ${links.map(l => `<li><a href="${l.href}" class="nav__link ${active(l.href)}" ${active(l.href) ? 'aria-current="page"' : ''} data-i18n="${l.key}">${l.label}</a></li>`).join('')}
+            ${links.map(l => `<li><a href="${l.href}" class="nav__link ${active(l.href)}" ${active(l.href) ? `aria-current="${location.pathname.replace(/\.html$/, '') === l.href ? 'page' : 'true'}"` : ''} data-i18n="${l.key}">${l.label}</a></li>`).join('')}
           </ul>
         </nav>
 
         <div class="nav__actions">
           <!-- Language Selector -->
-          <button id="lang-toggle" class="nav__ctrl-btn" aria-label="${t('nav.switch_lang', 'Switch language')}" title="${t('nav.switch_lang', 'Switch language')}">
+          <button id="lang-toggle" class="nav__ctrl-btn" aria-label="${currentLang === 'zh' ? 'EN' : '中文'}: ${t('nav.switch_lang', 'Switch language')}" title="${t('nav.switch_lang', 'Switch language')}">
             ${currentLang === 'zh' ? 'EN' : '中文'}
           </button>
 
@@ -136,7 +140,7 @@
 
         <nav class="nav__drawer-nav" aria-label="Mobile navigation">
           <ul class="nav__drawer-links" role="list">
-            ${links.map(l => `<li><a href="${l.href}" class="nav__drawer-link ${active(l.href)}" data-i18n="${l.key}">${l.label}</a></li>`).join('')}
+            ${links.concat({ href: '/resources', key: 'nav.resources', label: t('nav.resources', 'Resources') }).map(l => `<li><a href="${l.href}" class="nav__drawer-link ${active(l.href)}" data-i18n="${l.key}">${l.label}</a></li>`).join('')}
           </ul>
         </nav>
 

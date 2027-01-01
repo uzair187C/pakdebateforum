@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Debate format guides, practice motions, adjudication material and training videos from Pak Debate Forum." />
-  <meta name="keywords" content="debate resources, WSDC format guide, BP debate handbook, practice debate motions, rebuttal guide, debate materials, Pak Debate Forum resources, 辩论资源, WSDC赛制指南, BP辩论手册, 辩题集, 驳论技巧, 辩论资料下载" />
   <meta name="theme-color" content="#050505" />
   <meta name="robots" content="index, follow" />
 
@@ -17,7 +16,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Pak Debate Forum" />
   <meta property="og:title" content="Debate Resources &amp; Handbooks — Pak Debate Forum" />
-  <meta property="og:description" content="Free open-access debate materials: WSDC format guide, BP handbook, motion banks, and adjudication rubrics." />
+  <meta property="og:description" content="Debate format guides, practice motions and adjudication material." />
   <meta property="og:url" content="https://pakdebateforum.com/resources" />
   <meta property="og:image" content="https://pakdebateforum.com/assets/brand/og-image.jpg" />
   <meta property="og:locale" content="en_US" />
@@ -101,8 +100,7 @@
     <section class="resources-hero">
       <div class="container">
         <div class="section-header" data-reveal>
-          <p class="eyebrow" data-i18n="resources.hero_eyebrow">Knowledge Library</p>
-          <h1 class="section-title" style="font-size: var(--text-display-lg);" data-i18n="resources.hero_title">Resources</h1>
+          <h1 class="section-title section-title--page" data-i18n="resources.hero_title">Resources</h1>
           <p class="section-subtitle" data-i18n="resources.hero_subtitle">
             Format guides, motion databases, adjudication materials, training resources, and competition records — curated from PDF’s training and tournament ecosystem.
           </p>
@@ -160,7 +158,7 @@
           <div class="resource-body">
             <h2 class="resource-title">${UI.esc(I18N.db(r.slug, 'title', r.title))}</h2>
             ${desc ? `<p class="resource-desc">${UI.esc(desc)}</p>` : ''}
-            <div class="badge-row">${UI.badge(UI.t(`category.${r.category}`))}${UI.badge(UI.t(`filetype.${r.file_type}`))}</div>
+            <p class="card__meta">${UI.esc(UI.t(`category.${r.category}`))} · ${UI.esc(UI.t(`filetype.${r.file_type}`))}</p>
           </div>
           ${ready
             ? `<a href="${UI.esc(r.url)}" target="_blank" rel="noopener" class="btn btn--secondary btn--sm">${UI.esc(UI.t(r.file_type === 'video' ? 'btn.watch' : 'btn.download_pdf'))}</a>`

@@ -31,12 +31,6 @@ import { databaseReady } from './database-changes.js';
 
 // ─── Helpers ───────────────────────────────────────────────
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Admin-Key',
-};
-
 // ─── JWT Helpers ───────────────────────────────────────────
 const b64url = (str) => btoa(str).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 const strToU8 = (str) => new TextEncoder().encode(str);
@@ -79,7 +73,7 @@ async function verifyJWT(token, secret) {
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS_HEADERS, ...headers },
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...headers },
   });
 }
 
@@ -613,9 +607,6 @@ export default {
     const path   = url.pathname;
     const method = request.method;
 
-    if (method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
-    }
 
     if (!path.startsWith('/api/')) {
       // Real pages and files never get here, only addresses that match none of them

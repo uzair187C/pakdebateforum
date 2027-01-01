@@ -96,12 +96,6 @@ button, a, select, label { touch-action: manipulation; }
   line-height: 1.25;
 }
 
-[lang^="zh"] .eyebrow,
-[lang^="zh"] .card__eyebrow,
-[lang^="zh"] .badge {
-  letter-spacing: 0.05em;
-}
-
 
 /* ═══ DISPLAY TYPOGRAPHY ═════════════════════════════════════ */
 /* #03 §6: Cormorant Garamond for display — editorial authority */
@@ -212,8 +206,6 @@ input, textarea, select {
   margin-inline: auto;
   padding-inline: var(--container-pad);
 }
-
-.container--wide   { max-width: var(--container-wide); }
 .container--narrow { max-width: var(--container-narrow); }
 
 /* ═══ SECTION ════════════════════════════════════════════════ */
@@ -226,11 +218,6 @@ input, textarea, select {
 
 .section--sm {
   padding-block: var(--section-y-sm);
-}
-
-.section--deep {
-  position: relative;
-  background-color: var(--color-bg-deep);
 }
 
 .section--alt {
@@ -253,37 +240,7 @@ input, textarea, select {
   margin-inline: auto;
 }
 
-/* Eyebrow / overline */
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-3);
-  font-family: var(--font-body);
-  font-size: var(--text-micro);
-  font-weight: var(--w-semibold);
-  letter-spacing: var(--track-widest);
-  text-transform: uppercase;
-  color: var(--color-accent-gold);
-  margin-bottom: var(--sp-5);
-}
-
-.eyebrow::before {
-  content: '';
-  display: inline-block;
-  width: 24px;
-  height: 1px;
-  background: currentColor;
-  flex-shrink: 0;
-}
-
 /* Centred headings get a line on both sides */
-.section-header--center .eyebrow::after {
-  content: '';
-  width: 24px;
-  height: 1px;
-  background: currentColor;
-  flex-shrink: 0;
-}
 
 .section-title {
   font-family: var(--font-display);
@@ -307,25 +264,11 @@ input, textarea, select {
 /* ═══ TEXT UTILITIES ═════════════════════════════════════════ */
 
 .text-accent   { color: var(--color-accent-gold); }
-.text-green    { color: var(--color-accent-green); }
-.text-muted    { color: var(--color-text-muted); }
-.text-tertiary { color: var(--color-text-tertiary); }
 
 .font-display  { font-family: var(--font-display); }
 .font-body     { font-family: var(--font-body); }
 
 /* ═══ DIVIDER ════════════════════════════════════════════════ */
-
-.divider {
-  width: 100%;
-  height: 1px;
-  background: var(--color-border-subtle);
-  border: none;
-}
-
-.divider--gold {
-  background: var(--color-border-gold);
-}
 
 /* ═══ ACCESSIBILITY ══════════════════════════════════════════ */
 

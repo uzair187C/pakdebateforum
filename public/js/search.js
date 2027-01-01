@@ -19,16 +19,6 @@
   const emptyEl = document.getElementById('search-empty');
   const initialEl = document.getElementById('search-initial');
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
   function init() {
     if (!inputEl) return;
 
@@ -163,88 +153,28 @@
     gridEl.innerHTML = items.map(item => renderResultCard(item)).join('');
     gridEl.style.display = 'grid';
 
-    if (window.I18N) window.I18N.translateDOM(gridEl);
   }
 
   function renderResultCard(item) {
-    const title = window.I18N ? window.I18N.db(item.slug, 'title', item.title) : item.title;
-    const rawDesc = window.I18N ? window.I18N.db(item.slug, 'description', item.description || item.bio) : (item.description || item.bio || item.expertise || '');
-    const desc = rawDesc ? (rawDesc.length > 150 ? rawDesc.substring(0, 150) + '…' : rawDesc) : '';
-
-    if (item._type === 'program') {
-      const levelLabel = window.I18N ? window.I18N.t(`level.${item.level}`) : (item.level || 'All Levels');
-      const badgeText = window.I18N ? window.I18N.t('type.program') : 'Program';
-      const btnText = window.I18N ? window.I18N.t('btn.view_program') : 'View Program →';
-      return `
-        <div class="card card--interactive">
-          <div class="card__body"><div class="card__topline">
-            <span class="badge badge--gold" data-i18n="type.program">${badgeText}</span>
-            <span class="text-xs text-muted" data-i18n="level.${item.level}">${escapeHtml(levelLabel)}</span>
-          </div>
-          <h3 class="card__title">${escapeHtml(title)}</h3>
-          <p class="card__description">${escapeHtml(desc)}</p>
-          </div>
-          <div class="card__footer">
-            <a href="/program?id=${encodeURIComponent(item.slug || item.id)}" class="btn btn--secondary btn--sm card__link" data-i18n="btn.view_program">${btnText}</a>
-          </div>
+    const name = item.title && item._type !== 'coach' ? I18N.db(item.slug, 'title', item.title) : item.name;
+    const text = UI.truncate(I18N.db(item.slug, 'description', item.description || item.bio) || '', 150);
+    const [about, href, button] = {
+      program: () => [UI.t(`level.${item.level}`), `/program?id=${encodeURIComponent(item.slug || item.id)}`, 'btn.view_program'],
+      event: () => [item.city || item.venue || UI.t('mode.online'), UI.eventUrl(item), 'btn.view_details'],
+      resource: () => [UI.t(`category.${item.category}`), `/resources?category=${encodeURIComponent(item.category)}`, 'btn.learn_more'],
+      coach: () => [item.title, '/coaches', 'btn.learn_more'],
+    }[item._type]();
+    return `
+      <article class="card card--interactive">
+        <div class="card__body">
+          <h2 class="card__title">${UI.esc(name)}</h2>
+          <p class="card__description">${UI.esc(text)}</p>
+          <p class="card__meta">${UI.esc([UI.t(`type.${item._type}`), about].filter(Boolean).join(' · '))}</p>
         </div>
-      `;
-    }
-    if (item._type === 'event') {
-      const badgeText = window.I18N ? window.I18N.t('type.event') : 'Event';
-      const btnText = window.I18N ? window.I18N.t('btn.view_details') : 'View Details →';
-      return `
-        <div class="card card--interactive">
-          <div class="card__body"><div class="card__topline">
-            <span class="badge badge--gold" data-i18n="type.event">${badgeText}</span>
-            <span class="text-xs text-muted">${escapeHtml(item.city || item.venue || 'Online')}</span>
-          </div>
-          <h3 class="card__title">${escapeHtml(title)}</h3>
-          <p class="card__description">${escapeHtml(desc)}</p>
-          </div>
-          <div class="card__footer">
-            <a href="${UI.eventUrl(item)}" class="btn btn--secondary btn--sm card__link" data-i18n="btn.view_details">${btnText}</a>
-          </div>
+        <div class="card__footer">
+          <a href="${href}" class="btn btn--secondary btn--sm card__link">${UI.esc(UI.t(button))}</a>
         </div>
-      `;
-    }
-    if (item._type === 'resource') {
-      const badgeText = window.I18N ? window.I18N.t('type.resource') : 'Resource';
-      const catText = window.I18N ? window.I18N.t(`category.${item.category}`) : (item.category || 'General');
-      return `
-        <div class="card card--interactive">
-          <div class="card__body"><div class="card__topline">
-            <span class="badge badge--muted" data-i18n="type.resource">${badgeText}</span>
-            <span class="text-xs text-muted" data-i18n="category.${item.category}">${escapeHtml(catText)}</span>
-          </div>
-          <h3 class="card__title">${escapeHtml(title)}</h3>
-          <p class="card__description">${escapeHtml(desc)}</p>
-          </div>
-          <div class="card__footer">
-            <a href="/resources?category=${encodeURIComponent(item.category)}" class="btn btn--secondary btn--sm card__link" data-i18n="btn.learn_more">${UI.t('btn.learn_more')}</a>
-          </div>
-        </div>
-      `;
-    }
-    if (item._type === 'coach') {
-      const badgeText = window.I18N ? window.I18N.t('type.coach') : 'Coach';
-      const btnText = window.I18N ? window.I18N.t('btn.learn_more') : 'Learn More';
-      return `
-        <div class="card card--interactive">
-          <div class="card__body"><div class="card__topline">
-            <span class="badge badge--muted" data-i18n="type.coach">${badgeText}</span>
-            <span class="text-xs text-muted">${escapeHtml(item.title || 'Faculty')}</span>
-          </div>
-          <h3 class="card__title">${escapeHtml(item.name)}</h3>
-          <p class="card__description">${escapeHtml(desc)}</p>
-          </div>
-          <div class="card__footer">
-            <a href="/coaches" class="btn btn--secondary btn--sm card__link" data-i18n="btn.learn_more">${btnText}</a>
-          </div>
-        </div>
-      `;
-    }
-    return '';
+      </article>`;
   }
 
   window.onLangChange = () => { if (currentQuery) renderResults(); };
