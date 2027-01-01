@@ -32,8 +32,14 @@ const UI = (() => {
     });
   }
 
+  /** "12–14 Feb 2027" when both days are in one month. */
   function dateRange(start, end) {
-    return end && end !== start ? `${date(start)} – ${date(end)}` : date(start);
+    if (!end || end === start) return date(start);
+    if (start.slice(0, 7) === end.slice(0, 7)) {
+      const last = parseDay(end)?.getUTCDate();
+      return isZh() ? `${date(start)}至${last}日` : `${parseDay(start)?.getUTCDate()}–${date(end)}`;
+    }
+    return `${date(start)} – ${date(end)}`;
   }
 
   function dayAndMonth(iso) {
@@ -48,6 +54,63 @@ const UI = (() => {
 
   const fee = (amount) => (amount ? `PKR ${Number(amount).toLocaleString('en-US')}` : t('event.free'));
   const price = (amount) => (amount ? `PKR ${Number(amount).toLocaleString('en-US')}` : t('program.contact_price'));
+
+  const eventFee = (e) => I18N.db(e.slug, 'fee_note', e.fee_note) || fee(e.fee);
+  const eventUrl = (e) => `/event?id=${encodeURIComponent(e.slug || e.id)}`;
+
+  /** The button that signs people up: the event's own form if it has one, otherwise ours. */
+  function registerButton(e, size = '') {
+    const outside = /^https:\/\//i.test(e.registration_url || '');
+    const href = outside
+      ? e.registration_url
+      : `/register?type=event&id=${encodeURIComponent(e.id)}&name=${encodeURIComponent(I18N.db(e.slug, 'title', e.title))}`;
+    return `<a href="${esc(href)}" class="btn btn--primary ${size}"${outside ? ' target="_blank" rel="noopener"' : ''}>${esc(t('btn.register_now'))}${outside ? `<span class="sr-only"> ${esc(t('event.new_tab'))}</span>` : ''}</a>`;
+  }
+
+  const poster = (e, lazy = false) => (e.image_url
+    ? `<img class="event-poster" src="${esc(e.image_url)}" alt="${esc(I18N.db(e.slug, 'title', e.title))}" width="900" height="1125"${lazy ? ' loading="lazy"' : ''} decoding="async" />`
+    : '');
+
+  /**
+   * Turn the plain text an admin writes into headed sections:
+   * "## Heading", "### Smaller heading", "Label: value", "- point", or a sentence.
+   */
+  function details(text) {
+    let html = '';
+    let list = '';
+    let box = false;
+    const endList = () => { if (list) html += list === 'rows' ? '</dl>' : '</ul>'; list = ''; };
+    const startList = (kind) => {
+      if (list === kind) return;
+      endList();
+      html += kind === 'rows' ? '<dl class="detail-rows">' : '<ul class="curriculum-list">';
+      list = kind;
+    };
+    const endBox = () => { endList(); if (box) html += '</div>'; box = false; };
+
+    for (const line of String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)) {
+      const pair = line.match(/^([^:]{1,60}): (.+)$/);
+      if (line.startsWith('### ')) {
+        endBox();
+        html += `<div class="detail-box"><h3 class="detail-box__title">${esc(line.slice(4))}</h3>`;
+        box = true;
+      } else if (line.startsWith('## ')) {
+        endBox();
+        html += `<h2 class="detail-heading">${esc(line.slice(3))}</h2>`;
+      } else if (line.startsWith('- ')) {
+        startList('points');
+        html += `<li>${esc(line.slice(2))}</li>`;
+      } else if (pair) {
+        startList('rows');
+        html += `<div><dt>${esc(pair[1])}</dt><dd>${esc(pair[2])}</dd></div>`;
+      } else {
+        endList();
+        html += `<p class="detail-text">${esc(line)}</p>`;
+      }
+    }
+    endBox();
+    return html;
+  }
 
   /* ── Icons ─────────────────────────────────────────────── */
   const ICONS = {
@@ -106,8 +169,33 @@ const UI = (() => {
           </div>
         </div>
         <div class="card__footer">
-          <p class="card__price">${esc(fee(e.fee))}</p>
-          <a href="/event?id=${encodeURIComponent(e.id)}" class="btn btn--secondary btn--sm card__link">${esc(t('btn.view_details'))}</a>
+          <p class="card__price">${esc(eventFee(e))}</p>
+          <a href="${eventUrl(e)}" class="btn btn--secondary btn--sm card__link">${esc(t('btn.view_details'))}</a>
+        </div>
+      </article>`;
+  }
+
+  const isFeatured = (e) => !!e.featured && e.status !== 'completed' && e.status !== 'cancelled';
+
+  /** The large card for a main event. */
+  function featuredEvent(e, heading = 'h3') {
+    return `
+      <article class="featured-event${e.image_url ? '' : ' featured-event--plain'}">
+        ${e.image_url ? `<a href="${eventUrl(e)}" class="featured-event__media" tabindex="-1" aria-hidden="true">${poster(e, true)}</a>` : ''}
+        <div class="featured-event__body">
+          <${heading} class="featured-event__title">${esc(I18N.db(e.slug, 'title', e.title))}</${heading}>
+          <p class="featured-event__text">${esc(I18N.db(e.slug, 'description', e.description))}</p>
+          <dl class="featured-event__facts">
+            <div><dt>${esc(t('event.date'))}</dt><dd>${esc(dateRange(e.date_start, e.date_end))}</dd></div>
+            ${e.venue ? `<div><dt>${esc(t('event.venue'))}</dt><dd>${esc(e.venue)}</dd></div>` : ''}
+            <div><dt>${esc(t('event.fee'))}</dt><dd>${esc(eventFee(e))}</dd></div>
+            ${e.registration_deadline ? `<div><dt>${esc(t('event.deadline'))}</dt><dd>${esc(date(e.registration_deadline))}</dd></div>` : ''}
+          </dl>
+          ${e.status === 'open' ? '' : `<p class="featured-event__closed">${esc(t(e.status === 'upcoming' ? 'event.not_open' : 'event.closed'))}</p>`}
+          <div class="featured-event__actions">
+            ${e.status === 'open' ? registerButton(e) : ''}
+            <a href="${eventUrl(e)}" class="btn btn--secondary">${esc(t('btn.view_details'))}</a>
+          </div>
         </div>
       </article>`;
   }
@@ -263,6 +351,7 @@ const UI = (() => {
 
   return {
     esc, t, isZh, truncate, date, dateRange, dayAndMonth, fee, price, icon, badge, statusBadge, levelBadge,
+    eventFee, eventUrl, registerButton, poster, details, isFeatured, featuredEvent,
     programCard, eventCard, skeletons, empty, noEvents, error, filterBar, form,
   };
 })();

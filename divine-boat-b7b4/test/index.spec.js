@@ -112,6 +112,24 @@ describe('with data', () => {
 		expect((await post('/api/registrations', { ...person, reference_id: 99 })).status).toBe(404);
 	});
 
+	it('leaves sign-ups to the event\'s own form when it has one', async () => {
+		await DB.prepare("UPDATE events SET registration_url='https://forms.example/a' WHERE id=1").run();
+		expect((await post('/api/registrations', person)).status).toBe(409);
+		const { event } = await (await call('/api/events/next', withKey)).json();
+		expect(event.registration_url).toBe('https://forms.example/a');
+	});
+
+	it('saves every event field an admin fills in', async () => {
+		const { token } = await (await login(KEY, withKey)).json();
+		const extra = { fee_note: 'PKR 1 per team', registration_url: 'https://forms.example/b', image_url: '/p.webp', details: '## A\nB: C', featured: 1 };
+		const response = await call('/api/admin/events', withKey, {
+			method: 'POST', headers: { Authorization: `Bearer ${token}` },
+			body: JSON.stringify({ slug: 'new', title: 'New', type: 'tournament', date_start: '2999-03-01', ...extra }),
+		});
+		expect(response.status).toBe(201);
+		expect(await DB.prepare("SELECT * FROM events WHERE slug='new'").first()).toMatchObject(extra);
+	});
+
 	it('refuses bad form input and quietly drops bots', async () => {
 		const count = async () => (await DB.prepare('SELECT COUNT(*) AS c FROM feedback').first()).c;
 		const note = { name: 'Test', email: 'test@example.com', category: 'general', message: 'Hello' };

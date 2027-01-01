@@ -36,24 +36,29 @@
     "@graph": [
       {
         "@type": "EducationEvent",
-        "name": "National Schools Debate Championship 2026 / 2026年全国中学辩论锦标赛",
-        "description": "Pakistan's premier high school debate championship featuring World Schools format, top international adjudicators, and national team selection pathways. / 采用WSDC赛制的全国中学辩论锦标赛，汇聚国际资深裁判与代表队选拔通道。",
+        "name": "Ramadan Debate Open 2027",
+        "description": "The 5th edition of Pak Debate Forum's online British Parliamentary tournament, held after iftaar over three nights, with Open, Novice and Schools breaks.",
+        "url": "https://pakdebateforum.com/event?id=ramadan-debate-open-2027",
+        "image": "https://pakdebateforum.com/assets/events/ramadan-debate-open-2027.webp",
+        "startDate": "2027-02-12T19:30:00+05:00",
+        "endDate": "2027-02-15T03:30:00+05:00",
         "organizer": {
           "@type": "Organization",
-          "name": "Pak Debate Forum / PDF 辩论论坛",
+          "name": "Pak Debate Forum",
           "url": "https://pakdebateforum.com/"
         },
-        "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
+        "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
         "eventStatus": "https://schema.org/EventScheduled",
         "location": {
-          "@type": "Place",
-          "name": "Islamabad / Online",
-          "address": {
-            "@type": "PostalAddress",
-            "addressLocality": "Islamabad",
-            "addressCountry": "PK"
-          }
-        }
+          "@type": "VirtualLocation",
+          "url": "https://pakdebateforum.com/event?id=ramadan-debate-open-2027"
+        },
+        "offers": [
+          { "@type": "Offer", "name": "Early bird, Pakistani team", "price": "2500", "priceCurrency": "PKR", "validThrough": "2027-01-15T23:59:59+05:00", "url": "https://forms.gle/ioWWrR8aqXHWoKQ46" },
+          { "@type": "Offer", "name": "Early bird, international team", "price": "20", "priceCurrency": "USD", "validThrough": "2027-01-15T23:59:59+05:00", "url": "https://forms.gle/ioWWrR8aqXHWoKQ46" },
+          { "@type": "Offer", "name": "Regular, Pakistani team", "price": "3500", "priceCurrency": "PKR", "validFrom": "2027-01-16T00:00:00+05:00", "validThrough": "2027-02-07T23:59:59+05:00", "url": "https://forms.gle/ioWWrR8aqXHWoKQ46" },
+          { "@type": "Offer", "name": "Regular, international team", "price": "30", "priceCurrency": "USD", "validFrom": "2027-01-16T00:00:00+05:00", "validThrough": "2027-02-07T23:59:59+05:00", "url": "https://forms.gle/ioWWrR8aqXHWoKQ46" }
+        ]
       },
       {
         "@type": "BreadcrumbList",
@@ -169,18 +174,20 @@
             <div class="card__meta">
               ${e.city ? `<span class="with-icon">${UI.icon('pin', 14)}${UI.esc([e.city, e.venue].filter(Boolean).join(', '))}</span>` : ''}
               <span>${UI.esc(UI.t(`type.${e.type}`))}</span>
-              <span>${UI.esc(UI.fee(e.fee))}</span>
+              <span>${UI.esc(UI.eventFee(e))}</span>
             </div>
           </div>
-          <a href="/event?id=${encodeURIComponent(e.id)}" class="btn btn--secondary btn--sm card__link">${UI.esc(UI.t('btn.view_details'))}</a>
+          <a href="${UI.eventUrl(e)}" class="btn btn--secondary btn--sm card__link">${UI.esc(UI.t('btn.view_details'))}</a>
         </article>`;
     }
 
     function render() {
       if (!events) return;
-      const list = status ? events.filter((e) => e.status === status) : events;
+      // An event that is open for registration is still to come, so "Upcoming" shows it too
+      const wanted = status === 'upcoming' ? ['upcoming', 'open'] : [status];
+      const list = status ? events.filter((e) => wanted.includes(e.status)) : events;
       el.innerHTML = list.length
-        ? list.map(row).join('')
+        ? list.filter(UI.isFeatured).map((e) => UI.featuredEvent(e, 'h2')).join('') + list.filter((e) => !UI.isFeatured(e)).map(row).join('')
         : UI.empty({ title: UI.t('events.empty_title'), text: UI.t('events.empty_text') });
     }
 
