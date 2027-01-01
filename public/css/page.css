@@ -1439,6 +1439,90 @@
   .featured-event__body { padding: var(--sp-8) var(--sp-10); }
 }
 
+/* ── Main event: night sky and star lattice, as on its poster ── */
+.event-scene,
+.featured-event { position: relative; isolation: isolate; }
+
+.event-scene::before,
+.event-scene::after,
+.featured-event::before,
+.featured-event::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.event-scene::before {
+  height: min(1100px, 100%);
+  background:
+    radial-gradient(ellipse 60% 55% at 75% 30%, rgba(10, 84, 60, 0.42), transparent),
+    var(--img-home-hero) center top / cover;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent);
+  mask-image: linear-gradient(180deg, #000 45%, transparent);
+}
+
+.event-scene::after,
+.featured-event::after {
+  background: url('/assets/events/pattern.svg') center top / 96px;
+  opacity: 0.13;
+}
+
+.event-scene::after {
+  -webkit-mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000);
+  mask-image: linear-gradient(90deg, #000, transparent 30%, transparent 70%, #000);
+}
+
+.featured-event::before {
+  background:
+    radial-gradient(ellipse 70% 90% at 30% 40%, rgba(10, 84, 60, 0.5), transparent),
+    linear-gradient(90deg, transparent 30%, rgba(3, 4, 4, 0.55)),
+    var(--img-home-hero) center / cover;
+  opacity: 0.6;
+}
+
+.featured-event::after {
+  -webkit-mask-image: linear-gradient(250deg, #000, transparent 55%);
+  mask-image: linear-gradient(250deg, #000, transparent 55%);
+  opacity: 0.22;
+}
+
+[data-theme="light"] .event-scene::before,
+[data-theme="light"] .featured-event::before { display: none; }
+
+.event-scene .event-poster { box-shadow: 0 0 0 1px var(--color-border-gold), 0 24px 70px rgba(10, 84, 60, 0.38); }
+
+.event-scene .detail-title { font-size: clamp(2.75rem, 5.4vw, 4.5rem); }
+
+.event-scene .detail-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+.event-scene .detail-heading::after {
+  content: '';
+  flex: 1;
+  height: 9px;
+  background:
+    conic-gradient(from 45deg at 50% 50%, var(--color-accent-gold) 0 100%) left center / 9px 9px no-repeat,
+    linear-gradient(90deg, var(--color-accent-gold), transparent) 14px center / 100% 1px no-repeat;
+  clip-path: polygon(0 50%, 4.5px 0, 9px 50%, 9px calc(50% - 1px), 100% calc(50% - 1px), 100% calc(50% + 1px), 9px calc(50% + 1px), 4.5px 100%);
+}
+
+.event-scene .detail-box,
+.event-scene .sidebar-card {
+  border-color: var(--color-border-gold);
+  background:
+    linear-gradient(120deg, var(--color-bg-surface) 45%, transparent 260%),
+    url('/assets/events/pattern.svg') right top / 84px,
+    var(--color-bg-surface);
+}
+
+.event-scene .detail-box dd { color: var(--color-accent-gold-highlight); }
+
 /* Not-found and error pages */
 .hero--message { min-height: 80vh; min-height: 80svh; }
 
